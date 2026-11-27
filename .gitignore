@@ -1,0 +1,10 @@
+# Nextflow
+work/
+.nextflow/
+.nextflow.log*
+.nextflow_history
+
+# Data and results
+data/
+results/
+vep_data/

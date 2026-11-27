@@ -66,7 +66,7 @@ workflow {
 
     TRGT(ch_align, ch_ref, ch_bed_trgt)
 
-    DEEPVARIANT(ch_align, ch_ref)
+    //DEEPVARIANT(ch_align, ch_ref)
 
     PBSV(ch_align, ch_ref)
 
@@ -75,7 +75,7 @@ workflow {
     //Genera tuplas de la forma [meta, vcfs, idxs], donde vcfs = [trgt.vcf, pbsv.vcf] y idxs = [trgt.vcf.tbi, pbsv.vcf.tbi]
     ch_vcfs = TRGT.out.vari
         .mix(PBSV.out.vari)
-        .mix(DEEPVARIANT.out.vari)
+        //.mix(DEEPVARIANT.out.vari)
         .groupTuple()
 
     //Añade bam y bai a cada tupla [meta, vcfs, idxs] según su meta
@@ -147,7 +147,7 @@ workflow {
     fai = ch_ref.map { fasta, fai -> fai }
     alignment = ch_align
 
-    deepvariant = DEEPVARIANT.out.vari
+    //deepvariant = DEEPVARIANT.out.vari
     pbsv = PBSV.out.vari
     trgt = TRGT.out.vari
     trgtSpan = TRGT.out.span
@@ -209,9 +209,9 @@ output {
         path { item -> "${item[0].id}/variants/pbsv" }
     }
 
-    deepvariant {
-        path { item -> "${item[0].id}/variants/deepvariant" }
-    }
+    //deepvariant {
+    //    path { item -> "${item[0].id}/variants/deepvariant" }
+    //}
 
     trgt {
         path { item -> "${item[0].id}/variants/trgt" }
