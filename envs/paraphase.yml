@@ -1,0 +1,7 @@
+name: paraphase
+channels:
+- conda-forge
+- bioconda
+- nodefaults
+dependencies:
+- paraphase=4.1.0

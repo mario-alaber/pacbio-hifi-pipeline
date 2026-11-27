@@ -1,0 +1,6 @@
+name: qc3
+channels:
+- conda-forge
+- bioconda
+dependencies:
+- bcftools=1.22
