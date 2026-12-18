@@ -1,0 +1,3 @@
+[submodule "tools/sTELLeR"]
+	path = tools/sTELLeR
+	url = https://github.com/kristinebilgrav/sTELLeR.git
