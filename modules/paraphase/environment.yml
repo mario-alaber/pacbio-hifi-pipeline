@@ -1,0 +1,7 @@
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - bioconda::paraphase=4.1.0
+  - bioconda::samtools
+  - bioconda::minimap2

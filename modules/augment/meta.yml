@@ -1,0 +1,59 @@
+name: augment
+description: Add read-supported variation to a graph and remap alignments to the augmented graph.
+keywords:
+  - pangenome
+  - augmentation
+  - gam
+tools:
+  - vg:
+      description: Map reads, modify variation graphs and call variants from graph coverage.
+      homepage: https://github.com/vgteam/vg
+input:
+  - - meta:
+        type: map
+        description: Sample map with id, passed through unchanged.
+    - gam:
+        type: file
+        description: Alignments on the original graph.
+        pattern: '*.gam'
+        ontologies: []
+  - pg:
+      type: file
+      description: Packed graph compatible with the mapping graph.
+      pattern: '*.pg'
+      ontologies: []
+output:
+  aug:
+    - - meta:
+          type: map
+          description: Sample map with id, passed through unchanged.
+      - '*.aug.gam':
+          type: file
+          description: Alignments in augmented graph coordinates.
+          pattern: '*.aug.gam'
+          ontologies: []
+      - '*.aug.pg':
+          type: file
+          description: Augmented packed graph.
+          pattern: '*.aug.pg'
+          ontologies: []
+  gfa:
+    - - meta:
+          type: map
+          description: Sample map with id, passed through unchanged.
+      - '*.aug.gfa':
+          type: file
+          description: GFA representation of the augmented graph.
+          pattern: '*.aug.gfa'
+          ontologies: []
+  trans:
+    - - meta:
+          type: map
+          description: Sample map with id, passed through unchanged.
+      - '*.trans.json':
+          type: file
+          description: Node translations exported as JSON.
+          pattern: '*.trans.json'
+          ontologies: []
+authors: []
+maintainers: []

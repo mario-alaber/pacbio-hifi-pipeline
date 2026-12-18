@@ -1,6 +1,0 @@
-name: hiphase
-channels:
-- conda-forge
-- bioconda
-dependencies:
-- hiphase=1.7.0

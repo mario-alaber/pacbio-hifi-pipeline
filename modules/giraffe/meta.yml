@@ -1,0 +1,41 @@
+name: giraffe
+description: Map reads to a GBZ graph and index the sorted graph alignments.
+keywords:
+  - pangenome
+  - alignment
+  - gam
+tools:
+  - vg:
+      description: Map reads, modify variation graphs and call variants from graph coverage.
+      homepage: https://github.com/vgteam/vg
+input:
+  - - meta:
+        type: map
+        description: Sample map with id, passed through unchanged.
+    - read:
+        type: file
+        description: Single FASTQ read file.
+        pattern: '*.{fq,fastq}{,.gz}'
+        ontologies: []
+  - ref:
+      type: file
+      description: GBZ graph for Giraffe mapping.
+      pattern: '*.gbz'
+      ontologies: []
+output:
+  align:
+    - - meta:
+          type: map
+          description: Sample map with id, passed through unchanged.
+      - '*.gam':
+          type: file
+          description: Sorted graph alignments.
+          pattern: '*.gam'
+          ontologies: []
+      - '*.gam.gai':
+          type: file
+          description: Index of the sorted GAM.
+          pattern: '*.gam.gai'
+          ontologies: []
+authors: []
+maintainers: []

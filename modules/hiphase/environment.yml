@@ -1,0 +1,7 @@
+name: hiphase
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - bioconda::hiphase=1.7.1

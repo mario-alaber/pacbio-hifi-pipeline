@@ -1,0 +1,41 @@
+name: pack
+description: Summarize graph alignment coverage for vg call.
+keywords:
+  - pangenome
+  - coverage
+  - gam
+tools:
+  - vg:
+      description: Map reads, modify variation graphs and call variants from graph coverage.
+      homepage: https://github.com/vgteam/vg
+input:
+  - - meta:
+        type: map
+        description: Sample map with id, passed through unchanged.
+    - gam:
+        type: file
+        description: Remapped graph alignments.
+        pattern: '*.aug.gam'
+        ontologies: []
+    - ref:
+        type: file
+        description: Augmented graph corresponding to these alignments or coverage counts.
+        pattern: '*.aug.pg'
+        ontologies: []
+output:
+  pack:
+    - - meta:
+          type: map
+          description: Sample map with id, passed through unchanged.
+      - '*.pack':
+          type: file
+          description: Coverage support indexed by graph position.
+          pattern: '*.pack'
+          ontologies: []
+      - ref:
+          type: file
+          description: Augmented graph corresponding to these alignments or coverage counts.
+          pattern: '*.aug.pg'
+          ontologies: []
+authors: []
+maintainers: []

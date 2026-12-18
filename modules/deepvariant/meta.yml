@@ -1,0 +1,51 @@
+name: deepvariant
+description: Call small variants from indexed long-read alignments.
+keywords:
+  - snv
+  - indel
+  - vcf
+tools:
+  - deepvariant:
+      description: Infer small variants with a trained neural network.
+      homepage: https://github.com/google/deepvariant
+input:
+  - - meta:
+        type: map
+        description: Sample map with id, passed through unchanged.
+    - bam:
+        type: file
+        description: Coordinate-sorted sample alignments.
+        pattern: '*.bam'
+        ontologies: []
+    - bai:
+        type: file
+        description: Index for the sample BAM.
+        pattern: '*.bai'
+        ontologies: []
+  - - fasta:
+        type: file
+        description: Reference genome in FASTA format.
+        pattern: '*.{fa,fasta,fna}'
+        ontologies: []
+    - fai:
+        type: file
+        description: Coordinate index for the reference FASTA.
+        pattern: '*.fai'
+        ontologies: []
+output:
+  vari:
+    - - meta:
+          type: map
+          description: Sample map with id, passed through unchanged.
+      - '*.vcf.gz':
+          type: file
+          description: DeepVariant small-variant calls.
+          pattern: '*.vcf.gz'
+          ontologies: []
+      - '*.vcf.gz.tbi':
+          type: file
+          description: Tabix index for the corresponding compressed VCF.
+          pattern: '*.vcf.gz.tbi'
+          ontologies: []
+authors: []
+maintainers: []

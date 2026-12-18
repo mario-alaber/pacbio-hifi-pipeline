@@ -1,8 +1,0 @@
-title: "Genomic Quality Control"
-
-table_sample_merge:
-  "TRGT": ".trgt"
-  "PBSV": ".pbsv"
-  "sTELLeR": ".steller_repeats"
-  "TRGT phased": ".trgt.phased"
-  "PBSV phased": ".pbsv.phased"

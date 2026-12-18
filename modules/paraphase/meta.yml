@@ -1,0 +1,69 @@
+name: paraphase
+description: Resolve haplotypes at paralogous loci from the original aligned reads.
+keywords:
+  - paralogs
+  - haplotypes
+  - pacbio
+tools:
+  - paraphase:
+      description: Resolve haplotypes in highly similar genomic regions.
+      homepage: https://github.com/PacificBiosciences/paraphase
+input:
+  - - meta:
+        type: map
+        description: Sample map with id, passed through unchanged.
+    - bam:
+        type: file
+        description: Coordinate-sorted sample alignments.
+        pattern: '*.bam'
+        ontologies: []
+    - bai:
+        type: file
+        description: Index for the sample BAM.
+        pattern: '*.bai'
+        ontologies: []
+  - - fasta:
+        type: file
+        description: Reference genome in FASTA format.
+        pattern: '*.{fa,fasta,fna}'
+        ontologies: []
+    - fai:
+        type: file
+        description: Coordinate index for the reference FASTA.
+        pattern: '*.fai'
+        ontologies: []
+output:
+  vari:
+    - - meta:
+          type: map
+          description: Sample map with id, passed through unchanged.
+      - results/*_paraphase_vcfs/*.vcf:
+          type: file
+          description: Zero or more locus-specific VCFs.
+          pattern: results/*_paraphase_vcfs/*.vcf
+          ontologies: []
+  align:
+    - - meta:
+          type: map
+          description: Sample map with id, passed through unchanged.
+      - results/*.paraphase.bam:
+          type: file
+          description: Paraphase read alignments.
+          pattern: results/*.paraphase.bam
+          ontologies: []
+      - results/*.paraphase.bam.bai:
+          type: file
+          description: Coordinate index for the output BAM.
+          pattern: results/*.paraphase.bam.bai
+          ontologies: []
+  json:
+    - - meta:
+          type: map
+          description: Sample map with id, passed through unchanged.
+      - results/*.paraphase.json:
+          type: file
+          description: Structured locus and haplotype results.
+          pattern: results/*.paraphase.json
+          ontologies: []
+authors: []
+maintainers: []

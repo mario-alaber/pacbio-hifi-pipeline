@@ -1,0 +1,7 @@
+name: trgt
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - bioconda::trgt=5.1.0
+  - bioconda::bcftools=1.22

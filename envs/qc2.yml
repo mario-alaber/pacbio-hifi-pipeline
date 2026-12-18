@@ -1,7 +1,0 @@
-name: qc2
-channels:
-- conda-forge
-- bioconda
-dependencies:
-- samtools=1.21
-- mosdepth=0.3.12

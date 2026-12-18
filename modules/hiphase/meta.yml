@@ -1,0 +1,75 @@
+name: hiphase
+description: Phase all call sets for one sample together and haplotag its reads.
+keywords:
+  - phasing
+  - haplotags
+  - pacbio
+tools:
+  - hiphase:
+      description: Phase multiple variant classes using long reads.
+      homepage: https://github.com/PacificBiosciences/HiPhase
+input:
+  - - meta:
+        type: map
+        description: Sample map with id, passed through unchanged.
+    - bam:
+        type: file
+        description: Coordinate-sorted sample alignments.
+        pattern: '*.bam'
+        ontologies: []
+    - bai:
+        type: file
+        description: Index for the sample BAM.
+        pattern: '*.bai'
+        ontologies: []
+    - vcfs:
+        type: file
+        description: Grouped VCFs from enabled callers.
+        pattern: '*.vcf.gz'
+        ontologies: []
+    - tbis:
+        type: file
+        description: Tabix indexes staged alongside the VCFs.
+        pattern: '*.vcf.gz.tbi'
+        ontologies: []
+  - - fasta:
+        type: file
+        description: Reference genome in FASTA format.
+        pattern: '*.{fa,fasta,fna}'
+        ontologies: []
+    - fai:
+        type: file
+        description: Coordinate index for the reference FASTA.
+        pattern: '*.fai'
+        ontologies: []
+output:
+  align:
+    - - meta:
+          type: map
+          description: Sample map with id, passed through unchanged.
+      - '*.haplotagged.bam':
+          type: file
+          description: Reads tagged by haplotype.
+          pattern: '*.haplotagged.bam'
+          ontologies: []
+      - '*.haplotagged.bam.bai':
+          type: file
+          description: Coordinate index for the output BAM.
+          pattern: '*.haplotagged.bam.bai'
+          ontologies: []
+  vari:
+    - - meta:
+          type: map
+          description: Sample map with id, passed through unchanged.
+      - '*.phased.vcf.gz':
+          type: file
+          description: One phased call set per input VCF.
+          pattern: '*.phased.vcf.gz'
+          ontologies: []
+      - '*.phased.vcf.gz.tbi':
+          type: file
+          description: Tabix index for the corresponding compressed VCF.
+          pattern: '*.phased.vcf.gz.tbi'
+          ontologies: []
+authors: []
+maintainers: []

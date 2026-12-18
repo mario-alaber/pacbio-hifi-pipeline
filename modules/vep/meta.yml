@@ -1,0 +1,34 @@
+name: vep
+description: Annotate one VCF at a time with Ensembl variant consequences.
+keywords:
+  - annotation
+  - consequences
+  - vcf
+tools:
+  - ensembl-vep:
+      description: Predict functional consequences of variants.
+      homepage: https://github.com/Ensembl/ensembl-vep
+input:
+  - - meta:
+        type: map
+        description: Sample map with id, passed through unchanged.
+    - vcf:
+        type: file
+        description: One plain or compressed call set.
+        pattern: '*.vcf{,.gz}'
+        ontologies: []
+  - cache:
+      type: directory
+      description: Ensembl VEP cache root for the selected species and assembly.
+output:
+  annotated:
+    - - meta:
+          type: map
+          description: Sample map with id, passed through unchanged.
+      - '*.vep.vcf':
+          type: file
+          description: VCF with predicted consequences.
+          pattern: '*.vep.vcf'
+          ontologies: []
+authors: []
+maintainers: []

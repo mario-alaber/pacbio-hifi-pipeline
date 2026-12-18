@@ -1,0 +1,51 @@
+name: steller
+description: Detect insertions matching element sequences in haplotagged reads.
+keywords:
+  - insertions
+  - transposons
+  - vcf
+tools:
+  - sTELLeR:
+      description: Identify insertions matching supplied element sequences.
+      homepage: https://github.com/kristinebilgrav/sTELLeR
+input:
+  - - meta:
+        type: map
+        description: Sample map with id, passed through unchanged.
+    - bam:
+        type: file
+        description: Coordinate-sorted sample alignments.
+        pattern: '*.bam'
+        ontologies: []
+    - bai:
+        type: file
+        description: Index for the sample BAM.
+        pattern: '*.bai'
+        ontologies: []
+  - - fasta:
+        type: file
+        description: Reference genome in FASTA format.
+        pattern: '*.{fa,fasta,fna}'
+        ontologies: []
+    - fai:
+        type: file
+        description: Coordinate index for the reference FASTA.
+        pattern: '*.fai'
+        ontologies: []
+  - te:
+      type: file
+      description: Candidate insertion sequences in FASTA format.
+      pattern: '*.{fa,fasta,fna}'
+      ontologies: []
+output:
+  vari:
+    - - meta:
+          type: map
+          description: Sample map with id, passed through unchanged.
+      - '*.vcf':
+          type: file
+          description: Single-sample insertion calls with genotype first in FORMAT.
+          pattern: '*.vcf'
+          ontologies: []
+authors: []
+maintainers: []

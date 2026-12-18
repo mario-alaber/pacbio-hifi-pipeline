@@ -1,0 +1,68 @@
+name: trgt
+description: Genotype catalogued tandem repeats and retain reads spanning the loci.
+keywords:
+  - tandem-repeats
+  - genotyping
+  - pacbio
+tools:
+  - trgt:
+      description: Genotype tandem repeats from HiFi reads.
+      homepage: https://github.com/PacificBiosciences/trgt
+  - bcftools:
+      description: Normalize, filter, sort and index variant records.
+      homepage: https://github.com/samtools/bcftools
+input:
+  - - meta:
+        type: map
+        description: Sample map with id, passed through unchanged.
+    - bam:
+        type: file
+        description: Coordinate-sorted sample alignments.
+        pattern: '*.bam'
+        ontologies: []
+    - bai:
+        type: file
+        description: Index for the sample BAM.
+        pattern: '*.bai'
+        ontologies: []
+  - - fasta:
+        type: file
+        description: Reference genome in FASTA format.
+        pattern: '*.{fa,fasta,fna}'
+        ontologies: []
+    - fai:
+        type: file
+        description: Coordinate index for the reference FASTA.
+        pattern: '*.fai'
+        ontologies: []
+  - bed:
+      type: file
+      description: TRGT repeat catalogue with locus definitions.
+      pattern: '*.bed'
+      ontologies: []
+output:
+  vari:
+    - - meta:
+          type: map
+          description: Sample map with id, passed through unchanged.
+      - ${meta.id}.trgt.vcf.gz:
+          type: file
+          description: Sorted repeat genotypes.
+          pattern: '*.trgt.vcf.gz'
+          ontologies: []
+      - ${meta.id}.trgt.vcf.gz.tbi:
+          type: file
+          description: Tabix index for the corresponding compressed VCF.
+          pattern: '*.trgt.vcf.gz.tbi'
+          ontologies: []
+  span:
+    - - meta:
+          type: map
+          description: Sample map with id, passed through unchanged.
+      - '*.spanning.bam':
+          type: file
+          description: Reads spanning the assayed repeats.
+          pattern: '*.spanning.bam'
+          ontologies: []
+authors: []
+maintainers: []

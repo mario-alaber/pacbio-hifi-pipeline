@@ -1,0 +1,46 @@
+name: pbmm2
+description: Align unaligned HiFi reads to a linear reference and sort the BAM.
+keywords:
+  - pacbio
+  - alignment
+  - bam
+tools:
+  - pbmm2:
+      description: Align PacBio reads using minimap2.
+      homepage: https://github.com/PacificBiosciences/pbmm2
+input:
+  - - meta:
+        type: map
+        description: Sample map with id, passed through unchanged.
+    - bam:
+        type: file
+        description: Unaligned PacBio HiFi reads.
+        pattern: '*.bam'
+        ontologies: []
+  - - fasta:
+        type: file
+        description: Reference genome in FASTA format.
+        pattern: '*.{fa,fasta,fna}'
+        ontologies: []
+    - fai:
+        type: file
+        description: Coordinate index for the reference FASTA.
+        pattern: '*.fai'
+        ontologies: []
+output:
+  align:
+    - - meta:
+          type: map
+          description: Sample map with id, passed through unchanged.
+      - '*.bam':
+          type: file
+          description: Sorted alignments named from the sample id.
+          pattern: '*.bam'
+          ontologies: []
+      - '*.bam.bai':
+          type: file
+          description: Coordinate index for the output BAM.
+          pattern: '*.bam.bai'
+          ontologies: []
+authors: []
+maintainers: []

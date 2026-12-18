@@ -1,10 +1,50 @@
 # Nextflow
+.nextflow*
 work/
-.nextflow/
-.nextflow.log*
-.nextflow_history
 
-# Data and results
+# Input data and references
 data/
+
+# Output files
 results/
-vep_data/
+reports/
+
+# Genomic files
+*.bam
+*.bai
+*.cram
+*.crai
+*.fastq
+*.fastq.gz
+*.fasta
+*.fasta.gz
+*.fai
+*.mmi
+*.vcf
+*.vcf.gz
+*.tbi
+*.csi
+
+# Pangenome files
+*.gbz
+*.gfa
+*.pg
+*.gam
+*.gai
+*.pack
+*.dist
+*.min
+
+# Conda and Python
+.conda/
+__pycache__/
+*.pyc
+
+# Temporary files
+*.tmp
+*.log
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store

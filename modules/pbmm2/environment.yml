@@ -1,0 +1,6 @@
+name: pbmm2
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - bioconda::pbmm2=1.17.0

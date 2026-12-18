@@ -1,0 +1,63 @@
+name: pbsv
+description: Discover structural variant signatures and call variants against the reference.
+keywords:
+  - pacbio
+  - structural-variants
+  - vcf
+tools:
+  - pbsv:
+      description: Detect structural variants in PacBio alignments.
+      homepage: https://github.com/PacificBiosciences/pbsv
+  - htslib:
+      description: Compress VCF with bgzip and build a coordinate index with tabix.
+      homepage: https://github.com/samtools/htslib
+input:
+  - - meta:
+        type: map
+        description: Sample map with id, passed through unchanged.
+    - bam:
+        type: file
+        description: Coordinate-sorted sample alignments.
+        pattern: '*.bam'
+        ontologies: []
+    - bai:
+        type: file
+        description: Index for the sample BAM.
+        pattern: '*.bai'
+        ontologies: []
+  - - fasta:
+        type: file
+        description: Reference genome in FASTA format.
+        pattern: '*.{fa,fasta,fna}'
+        ontologies: []
+    - fai:
+        type: file
+        description: Coordinate index for the reference FASTA.
+        pattern: '*.fai'
+        ontologies: []
+output:
+  vari:
+    - - meta:
+          type: map
+          description: Sample map with id, passed through unchanged.
+      - '*.vcf.gz':
+          type: file
+          description: Structural variant calls.
+          pattern: '*.vcf.gz'
+          ontologies: []
+      - '*.vcf.gz.tbi':
+          type: file
+          description: Tabix index for the corresponding compressed VCF.
+          pattern: '*.vcf.gz.tbi'
+          ontologies: []
+  sign:
+    - - meta:
+          type: map
+          description: Sample map with id, passed through unchanged.
+      - '*.svsig.gz':
+          type: file
+          description: Read signatures used by pbsv call.
+          pattern: '*.svsig.gz'
+          ontologies: []
+authors: []
+maintainers: []
