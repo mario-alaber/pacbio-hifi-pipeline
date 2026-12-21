@@ -1,0 +1,56 @@
+sample_names_replace_regex: true
+
+sample_names_replace:
+  '\.(raw|aligned|trgt|deepvariant|pbsv|steller|paraphase|vg)$': ''
+  '^HG2-bc18$': 'HG002.chr20'
+
+module_order:
+  - samtools:
+      name: "Raw reads"
+      anchor: samtools_raw
+      path_filters:
+        - "*.raw.stats.txt"
+
+  - samtools:
+      name: "Alignment"
+      anchor: samtools_aligned
+      path_filters:
+        - "*.aligned.*.txt"
+
+  - mosdepth
+
+  - bcftools:
+      name: "TRGT"
+      anchor: bcftools_trgt
+      path_filters:
+        - "*.trgt*.stats.txt"
+
+  - bcftools:
+      name: "DeepVariant"
+      anchor: bcftools_deepvariant
+      path_filters:
+        - "*.deepvariant*.stats.txt"
+
+  - bcftools:
+      name: "PBSV"
+      anchor: bcftools_pbsv
+      path_filters:
+        - "*.pbsv*.stats.txt"
+
+  - bcftools:
+      name: "sTELLeR"
+      anchor: bcftools_steller
+      path_filters:
+        - "*.steller.stats.txt"
+
+  - bcftools:
+      name: "Paraphase"
+      anchor: bcftools_paraphase
+      path_filters:
+        - "*.paraphase.stats.txt"
+
+  - bcftools:
+      name: "VG"
+      anchor: bcftools_vg
+      path_filters:
+        - "*.vg.stats.txt"

@@ -1,0 +1,28 @@
+name: multiqc
+description: Aggregate quality control results from all samples and tools into a single MultiQC report.
+keywords:
+- quality control
+- report
+- multiqc
+tools:
+- multiqc:
+    description: Aggregates bioinformatics quality control results into a single report.
+    homepage: https://multiqc.info/
+    documentation: https://docs.seqera.io/multiqc/
+    licence:
+    - GPL-3.0-or-later
+input:
+- qc_files:
+    type: file
+    description: Collection of quality control files to be scanned by MultiQC.
+output:
+- report:
+  - '*.html':
+      type: file
+      description: MultiQC HTML report.
+      pattern: '*.html'
+- data:
+  - '*_data':
+      type: directory
+      description: Directory containing parsed MultiQC data and auxiliary report files.
+      pattern: '*_data'

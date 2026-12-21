@@ -13,11 +13,11 @@ workflow VC {
 
     ch_vcfs = Channel.empty()
 
-    // Variant calling fortandem repeats. Apart from the variants, it also has spanning bam as an output.
+    // Variant calling for tandem repeats. Apart from the variants, it also has spanning bam as an output.
     if (params.trgt) {
-
-        ch_bed_trgt = Channel.value(file(params.bed_trgt))
         
+        ch_bed_trgt = Channel.value(file(params.bed_trgt))
+
         TRGT(align, fasta, ch_bed_trgt)
         ch_vcfs = ch_vcfs.mix(TRGT.out.vari)
     }

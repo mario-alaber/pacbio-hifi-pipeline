@@ -15,6 +15,7 @@ include { CALL      } from './modules/call/main.nf'
 
 // SUBWORKFLOWS: ./subworkflows
 include { VC } from './subworkflows/vc.nf'
+include { QC } from './subworkflows/qc.nf'
 
 workflow {
 
@@ -29,15 +30,15 @@ workflow {
 
     ch_fasta = Channel.value(tuple(fasta, fai))
 
-    // Publication channels. Unused targets remain empty.
-    ch_align       = Channel.empty()
-    ch_haplotagged = Channel.empty()
-    ch_all_vcfs    = Channel.empty()
-    ch_trgtspan    = Channel.empty()
-    ch_vep         = Channel.empty()
-    ch_paraphase   = Channel.empty()
-    ch_graph       = Channel.empty()
-    ch_intermed    = Channel.empty()
+    // Publication channels (unused channels remain empty).
+    ch_align     = Channel.empty()
+    ch_hbam      = Channel.empty()
+    ch_all_vcfs  = Channel.empty()
+    ch_trgtspan  = Channel.empty()
+    ch_paraphase = Channel.empty()
+    ch_vep       = Channel.empty()
+    ch_qc        = Channel.empty()
+    ch_graph     = Channel.empty()
 
     // LINEAR PIPELINE
     if (params.linear) {
@@ -58,7 +59,7 @@ workflow {
         PBMM2(ch_read, ch_fasta)
         ch_align = PBMM2.out
 
-        // VC groups VCFs and indexes by sample.
+        // VC with TRGT, DeepVariant and PBSV.
         VC(ch_align, ch_fasta)
         ch_raw_vcfs = VC.out.vcfs
         ch_trgtspan = VC.out.span
@@ -69,15 +70,22 @@ workflow {
             ch_hiphase = ch_align.join(ch_raw_vcfs)
 
             HIPHASE(ch_hiphase, ch_fasta)
-            ch_haplotagged = HIPHASE.out.align
-            ch_all_vcfs = HIPHASE.out.vari
+
+            ch_hbam = HIPHASE.out.align
+
+            // Emit one (meta, vcf, tbi) tuple per variant file.
+            ch_all_vcfs = HIPHASE.out.vari.flatMap { meta, vcfs, tbis ->
+                vcfs.collect { vcf ->
+                    tuple(meta, vcf, tbis.find { it.name == "${vcf.name}.tbi" })
+                }
+            }
 
             // sTELLeR requires haplotagged reads.
             if (params.steller) {
 
                 ch_te = Channel.value(file(params.te, checkIfExists: true))
 
-                STELLER(ch_haplotagged, ch_fasta, ch_te)
+                STELLER(ch_hbam, ch_fasta, ch_te)
                 ch_all_vcfs = ch_all_vcfs.mix(STELLER.out.vari)
             }
 
@@ -92,25 +100,20 @@ workflow {
 
             PARAPHASE(ch_align, ch_fasta)
 
-            ch_all_vcfs = ch_all_vcfs.mix(PARAPHASE.out.vari)
+            // Emit one (meta, vcf, tbi) tuple per variant file.
+            ch_all_vcfs = ch_all_vcfs.mix(
+                PARAPHASE.out.vari.flatMap { meta, vcfs, tbis ->
+                    vcfs.collect { vcf ->
+                        tuple(meta, vcf, tbis.find { it.name == "${vcf.name}.tbi" })
+                    }
+                }
+            )
+
             ch_paraphase = PARAPHASE.out.align.mix(PARAPHASE.out.json)
         }
 
-        // Emit one (meta, vcf, tbi) tuple per variant file.
-        ch_all_vcfs = ch_all_vcfs.flatMap { meta, vcfs, tbis ->
-            def vcf_list = vcfs instanceof List ? vcfs : [vcfs]
-            def tbi_list = tbis instanceof List ? tbis : [tbis]
+        ch_all_vcfs.view()
 
-            vcf_list.collect { vcf ->
-                def tbi = tbi_list.find { it.name == "${vcf.name}.tbi" }
-                if (!tbi)
-                    error "Missing TBI index for ${vcf}"
-
-                tuple(meta, vcf, tbi)
-            }
-        }
-
-        // VEP does not need the TBI for sequential annotation.
         if (params.vep) {
 
             ch_vep_cache = Channel.value(
@@ -118,10 +121,20 @@ workflow {
             )
 
             VEP(
+                // VEP does not need the TBI for sequential annotation.
                 ch_all_vcfs.map { meta, vcf, tbi -> tuple(meta, vcf) },
                 ch_vep_cache
             )
             ch_vep = VEP.out
+        }
+
+        if (params.qc) {
+            
+            ch_vcfs_qc = ch_all_vcfs.map { meta, vcf, tbi -> tuple(meta, vcf) }
+
+            QC(ch_read, ch_align, params.bed_reg, ch_vcfs_qc)
+
+            ch_qc = QC.out.multiqcReport.mix(QC.out.multiqcData)
         }
 
     // PANGENOME PIPELINE
@@ -150,28 +163,18 @@ workflow {
 
         CALL(PACK.out, params.ref_path, ch_fasta)
         ch_all_vcfs = CALL.out
-
-        // Optional intermediate files.
-        if (params.intermediate) {
-
-            ch_intermed = AUGMENT.out.aug
-                .mix(AUGMENT.out.trans)
-                .mix(
-                    PACK.out.map { meta, pack, ref -> tuple(meta, pack) }
-                )
-        }
     }
 
     publish:
 
     alignment   = ch_align
-    haplotagged = ch_haplotagged
+    haplotagged = ch_hbam
     vcfs        = ch_all_vcfs
     trgtSpan    = ch_trgtspan
-    vep         = ch_vep
     paraphase   = ch_paraphase
+    vep         = ch_vep
+    qc          = ch_qc
     graph       = ch_graph
-    intermed    = ch_intermed
 }
 
 output {
@@ -180,8 +183,8 @@ output {
     haplotagged { path { item -> "${item[0].id}/alignment/" } }
     vcfs        { path { item -> "${item[0].id}/vcfs/" } }
     trgtSpan    { path { item -> "${item[0].id}/trgt/" } }
-    vep         { path { item -> "${item[0].id}/vcfs/annotated/" } }
     paraphase   { path { item -> "${item[0].id}/paraphase/" } }
+    vep         { path { item -> "${item[0].id}/vcfs/annotated/" } }
+    qc          { path { item -> "qc/" } }
     graph       { path { item -> "${item[0].id}/graph/" } }
-    intermed    { path { item -> "${item[0].id}/intermediate/" } }
 }

@@ -9,7 +9,7 @@ process HIPHASE {
 
     output:
     tuple val(meta), path("*.haplotagged.bam"), path("*.haplotagged.bam.bai"), emit: align
-    tuple val(meta), path("*.phased.vcf.gz"), path("*.phased.vcf.gz.tbi"), emit: vari
+    tuple val(meta), path("*.vcf.gz", arity: '1..*'), path("*.vcf.gz.tbi", arity: '1..*'), emit: vari
 
     when:
     task.ext.when == null || task.ext.when

@@ -1,0 +1,8 @@
+name: align_qc
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - bioconda::samtools=1.24
+  - bioconda::mosdepth=0.3.14

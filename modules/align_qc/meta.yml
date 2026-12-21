@@ -1,0 +1,71 @@
+name: align_qc
+description: Calculate alignment statistics and sequencing coverage using SAMtools and mosdepth.
+keywords:
+- quality control
+- alignment
+- coverage
+- samtools
+- mosdepth
+tools:
+- samtools:
+    description: Tools for processing SAM, BAM and CRAM files.
+    homepage: https://www.htslib.org/
+    documentation: https://www.htslib.org/doc/samtools.html
+    licence:
+    - MIT
+- mosdepth:
+    description: Fast depth-of-coverage calculation for BAM and CRAM files.
+    homepage: https://github.com/brentp/mosdepth
+    documentation: https://github.com/brentp/mosdepth
+    licence:
+    - MIT
+input:
+- - meta:
+      type: map
+      description: Groovy Map containing sample information (id and targeted).
+  - bam:
+      type: file
+      description: Aligned BAM file.
+      pattern: '*.bam'
+  - bai:
+      type: file
+      description: BAM index file.
+      pattern: '*.bai'
+- bed:
+    type: file
+    description: BED file defining regions for coverage calculation.
+    pattern: '*.bed'
+output:
+- samtools:
+  - - meta:
+        type: map
+        description: Groovy Map containing sample information (id and targeted).
+    - '*.aligned.*.txt':
+        type: file
+        description: SAMtools flagstat, stats and idxstats reports.
+        pattern: '*.aligned.*.txt'
+- mosdepth:
+  - - meta:
+        type: map
+        description: Groovy Map containing sample information (id and targeted).
+    - '*.mosdepth.*':
+        type: file
+        description: Mosdepth coverage summaries and coverage distributions.
+        pattern: '*.mosdepth.*'
+- regions:
+  - - meta:
+        type: map
+        description: Groovy Map containing sample information (id and targeted).
+    - '*.regions.bed.gz*':
+        type: file
+        description: Compressed BED containing mean coverage per region and its index.
+        pattern: '*.regions.bed.gz*'
+- thresholds:
+  - - meta:
+        type: map
+        description: Groovy Map containing sample information (id and targeted).
+    - '*.thresholds.bed.gz*':
+        type: file
+        description: Compressed BED containing base counts at configured coverage thresholds and its index.
+          Requires the mosdepth --thresholds option.
+        pattern: '*.thresholds.bed.gz*'
