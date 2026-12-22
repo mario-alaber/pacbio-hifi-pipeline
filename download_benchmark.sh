@@ -7,7 +7,6 @@ case "$MODE" in
     -h|--help|"")
         echo "Usage: bash download_data.sh {linear|pangenome|both} [data_dir]"
         echo "Options: THREADS=4 PREPARE_GRAPH=1 (set to 0 to skip graph indexes and PG)"
-        echo "GIAB_COMBINED_PREFIX: official combined GRCh38 v5.0q file prefix (optional)"
         [[ -n "$MODE" ]] && exit 0
         exit 1 ;;
     *) echo "Unknown mode: $MODE (use linear, pangenome or both)" >&2; exit 1 ;;
@@ -77,6 +76,8 @@ download_bam() {
 
 # Linear-specific inputs and benchmarks.
 if [[ "$MODE" != pangenome ]]; then
+    download_bam "$WGS/HG002.bam"
+
     # TRGT input catalog (whole genome, Adotto)
     if [[ ! -s "$WGS/trgt/repeats.bed" ]]; then
         wget -c 'https://zenodo.org/records/8329210/files/adotto_repeats.hg38.bed.gz' \
@@ -85,66 +86,37 @@ if [[ "$MODE" != pangenome ]]; then
         mv "$WGS/trgt/repeats.bed.tmp" "$WGS/trgt/repeats.bed"
     fi
 
-    # TRGT: use the official combined small/SV benchmark, not a naive merge.
-    # Discover its published filename if it was not specified explicitly.
-    combined=${GIAB_COMBINED_PREFIX:-}
-    if [[ -z "$combined" && -s "$WGS/trgt/giab_combined_prefix.txt" ]]; then
-        combined=$(cat "$WGS/trgt/giab_combined_prefix.txt")
-    fi
-    if [[ -z "$combined" ]]; then
-        listing=$(wget -qO- "$RELEASE/") || {
-            echo "Cannot read the GIAB v5.0q directory; inspect it and set GIAB_COMBINED_PREFIX." >&2
-            exit 1
-        }
-        # Require a matching VCF and BED and an identifiable combined name.
-        mapfile -t candidates < <(
-            printf '%s\n' "$listing" |
-                grep -oE 'HG002_GRCh38_v5\.0q[^"<>/[:space:]]*\.benchmark\.bed' |
-                sed 's/\.benchmark\.bed$//' | sort -u |
-                while IFS= read -r candidate; do
-                    case "$candidate" in
-                        HG002_GRCh38_v5.0q|*combined*|*joint*|*all*|*smvar*stvar*|*stvar*smvar*)
-                            if grep -Fq "$candidate.vcf.gz" <<< "$listing"; then
-                                printf '%s\n' "$candidate"
-                            fi ;;
-                    esac
-                done || true
-        )
-        if [[ ${#candidates[@]} != 1 ]]; then
-            echo "Cannot identify a unique combined GRCh38 v5.0q benchmark." >&2
-            printf 'Candidate prefix: %s\n' "${candidates[@]}" >&2
-            echo "Inspect the official release and set GIAB_COMBINED_PREFIX to the combined file prefix." >&2
-            exit 1
-        fi
-        combined=${candidates[0]}
-    fi
-    if [[ ! "$combined" =~ ^HG002_GRCh38_v5\.0q[A-Za-z0-9._-]*$ ||
-          "$combined" == HG002_GRCh38_v5.0q_smvar ||
-          "$combined" == HG002_GRCh38_v5.0q_stvar ]]; then
-        echo "Invalid combined benchmark prefix: $combined" >&2
-        exit 1
-    fi
-    echo "TRGT combined truth: $combined"
-    for suffix in vcf.gz benchmark.bed; do
-        wget -c "$RELEASE/$combined.$suffix" -O "$WGS/trgt/$combined.$suffix"
+    # TRGT: reuse the v5.0q stvar VCF (contains small and large variants).
+    # Its confidence BED is used provisionally, as in the chr20 pilot.
+    prefix=HG002_GRCh38_v5.0q_stvar
+    for suffix in vcf.gz vcf.gz.tbi benchmark.bed; do
+        ln -sfn "../pbsv/$prefix.$suffix" "$WGS/trgt/$prefix.$suffix"
     done
-    # Build index locally; no assumption about the published index format.
-    bcftools index -f -t "$WGS/trgt/$combined.vcf.gz"
-    printf '%s\n' "$combined" > "$WGS/trgt/giab_combined_prefix.txt"
-    ln -sfn "$combined.vcf.gz" "$WGS/trgt/truth.vcf.gz"
-    ln -sfn "$combined.vcf.gz.tbi" "$WGS/trgt/truth.vcf.gz.tbi"
-    ln -sfn "$combined.benchmark.bed" "$WGS/trgt/truth.benchmark.bed"
+    ln -sfn "$prefix.vcf.gz" "$WGS/trgt/truth.vcf.gz"
+    ln -sfn "$prefix.vcf.gz.tbi" "$WGS/trgt/truth.vcf.gz.tbi"
+    ln -sfn "$prefix.benchmark.bed" "$WGS/trgt/truth.benchmark.bed"
 
-    # Select complete TRGT loci within the combined confidence regions.
-    # Keep the original Adotto catalog as pipeline input.
+    # Select complete TRGT loci, including the VCF anchor base.
+    # Exclude loci crossed by a truth variant, as in the chr20 pilot.
+    awk 'BEGIN{OFS="\t"} $2>=1 {print $1,$2-1,$3}' \
+        "$WGS/trgt/repeats.bed" > "$WGS/trgt/loci.bed.tmp"
     bedtools sort -i "$WGS/trgt/truth.benchmark.bed" | bedtools merge -i - \
         > "$WGS/trgt/confident.merged.bed.tmp"
-    bedtools intersect -a "$WGS/trgt/repeats.bed" \
-        -b "$WGS/trgt/confident.merged.bed.tmp" -f 1 -u | cut -f1-3 \
+    bedtools intersect -a "$WGS/trgt/loci.bed.tmp" \
+        -b "$WGS/trgt/confident.merged.bed.tmp" -f 1 -u \
+        > "$WGS/trgt/candidate.bed.tmp"
+    bcftools query -f '%CHROM\t%POS0\t%END\n' "$WGS/trgt/truth.vcf.gz" \
+        > "$WGS/trgt/variants.bed.tmp"
+    bedtools intersect -a "$WGS/trgt/candidate.bed.tmp" \
+        -b "$WGS/trgt/variants.bed.tmp" -wa -wb \
+        | awk 'BEGIN{OFS="\t"} $5<$2 || $6>$3 {print $1,$2,$3}' \
+        | sort -u > "$WGS/trgt/excluded.bed.tmp"
+    awk 'BEGIN{FS=OFS="\t"} FILENAME==ARGV[1] {excluded[$1 FS $2 FS $3]=1;next} !(($1 FS $2 FS $3) in excluded)' \
+        "$WGS/trgt/excluded.bed.tmp" "$WGS/trgt/candidate.bed.tmp" \
         > "$WGS/trgt/benchmark.trgt.bed.tmp"
-    rm -- "$WGS/trgt/confident.merged.bed.tmp"
     [[ -s "$WGS/trgt/benchmark.trgt.bed.tmp" ]] || { echo "No complete TRGT loci in the confidence BED" >&2; exit 1; }
     mv "$WGS/trgt/benchmark.trgt.bed.tmp" "$WGS/trgt/benchmark.trgt.bed"
+    rm -- "$WGS/trgt/"{loci,confident.merged,candidate,variants,excluded}.bed.tmp
 
     # HiPhase: reuse the v5.0q small-variant truth and its own confidence BED.
     # Verify actual phase information before any switch-error evaluation.
@@ -161,7 +133,6 @@ if [[ "$MODE" != pangenome ]]; then
     # Phase-block semantics (PS / chromosome-wide orientation) must be checked
     # before running WhatsHap compare. No evaluation is performed here.
 
-    download_bam "$WGS/HG002.bam"
 fi
 
 # Pangenome-specific inputs.
