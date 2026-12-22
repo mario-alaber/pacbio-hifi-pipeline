@@ -2,7 +2,7 @@ include { TRGT        } from '../modules/trgt/main.nf'
 include { DEEPVARIANT } from '../modules/deepvariant/main.nf'
 include { PBSV        } from '../modules/pbsv/main.nf'
 
-workflow VC {
+workflow LINEAR_VC {
 
     take:
 

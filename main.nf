@@ -14,8 +14,8 @@ include { PACK      } from './modules/pack/main.nf'
 include { CALL      } from './modules/call/main.nf'
 
 // SUBWORKFLOWS: ./subworkflows
-include { VC } from './subworkflows/vc.nf'
-include { QC } from './subworkflows/qc.nf'
+include { LINEAR_VC } from './subworkflows/linear_vc.nf'
+include { QC        } from './subworkflows/qc.nf'
 
 workflow {
 
@@ -60,9 +60,9 @@ workflow {
         ch_align = PBMM2.out
 
         // VC with TRGT, DeepVariant and PBSV.
-        VC(ch_align, ch_fasta)
-        ch_raw_vcfs = VC.out.vcfs
-        ch_trgtspan = VC.out.span
+        LINEAR_VC(ch_align, ch_fasta)
+        ch_raw_vcfs = LINEAR_VC.out.vcfs
+        ch_trgtspan = LINEAR_VC.out.span
 
         // HiPhase requires at least one active variant caller.
         if (params.hiphase && (params.trgt || params.dv || params.pbsv)) {

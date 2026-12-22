@@ -17,16 +17,20 @@ process CALL {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}.vg"
-    def contig = ref_path.split('#')[2]
-
+    def single_path = ref_path.contains('#')
+    def ref_args = single_path ? "-p '${ref_path}'" : "-S '${ref_path}'"
+    def contig = single_path ? ref_path.split('#')[2] : ''
+    def rename = single_path ? "| bcftools annotate --rename-chrs <(printf '%s\\t%s\\n' '${contig}' '${ref_path}') -Ou" : ''
     """
+    set -o pipefail
+
     vg call ${ref} \\
         -k ${pack} \\
-        -p "${ref_path}" \\
+        ${ref_args} \\
         -s ${meta.id} \\
         -t ${task.cpus} \\
         ${args} \\
-        | bcftools annotate --rename-chrs <(printf '${contig}\\t${ref_path}\\n') -Ou \\
+        ${rename} \\
         | bcftools norm -f ${fasta} -c e -m -any -Ou \\
         | bcftools view -f PASS -i 'GT="alt"' -Ou \\
         | bcftools sort -Oz -o ${prefix}.norm.vcf.gz

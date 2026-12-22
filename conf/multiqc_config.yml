@@ -1,8 +1,8 @@
 sample_names_replace_regex: true
 
 sample_names_replace:
-  '\.(raw|aligned|trgt|deepvariant|pbsv|steller|paraphase|vg)$': ''
-  '^HG2-bc18$': 'HG002.chr20'
+  '\.(raw|aligned|trgt|deepvariant|pbsv|steller|paraphase|vg|phased)(?=\.|$)': ''
+  '^HG2-bc18$': 'HG002'
 
 module_order:
   - samtools:
