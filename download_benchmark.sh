@@ -7,6 +7,7 @@ case "$MODE" in
     -h|--help|"")
         echo "Usage: bash download_data.sh {linear|pangenome|both} [data_dir]"
         echo "Options: THREADS=4 PREPARE_GRAPH=1 (set to 0 to skip graph indexes and PG)"
+        echo "GIAB_COMBINED_PREFIX: official combined GRCh38 v5.0q file prefix (optional)"
         [[ -n "$MODE" ]] && exit 0
         exit 1 ;;
     *) echo "Unknown mode: $MODE (use linear, pangenome or both)" >&2; exit 1 ;;
@@ -22,12 +23,18 @@ PREPARE_GRAPH=${PREPARE_GRAPH:-1}
 for tool in wget samtools gzip awk; do
     command -v "$tool" >/dev/null || { echo "Missing tool: $tool" >&2; exit 1; }
 done
+if [[ "$MODE" != pangenome ]]; then
+    for tool in bcftools bedtools; do
+        command -v "$tool" >/dev/null || { echo "Missing tool: $tool" >&2; exit 1; }
+    done
+fi
 if [[ "$MODE" != linear && "$PREPARE_GRAPH" == 1 ]]; then
     command -v vg >/dev/null || { echo "Missing vg; install VG or run with PREPARE_GRAPH=0" >&2; exit 1; }
 fi
 
 GIAB=https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release
 HG002="$GIAB/AshkenazimTrio/HG002_NA24385_son"
+RELEASE="$HG002/v5.0q"
 PACBIO=https://downloads.pacbcloud.com/public/revio/2024Q4/WGS/GIAB_trio/HG002_rep1
 HPRC=https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/freeze1/minigraph-cactus/hprc-v1.1-mc-grch38
 GRAPH=hprc-v1.1-mc-grch38.d9
@@ -55,7 +62,7 @@ for module in pbsv dv; do
     if [[ "$module" == pbsv ]]; then type=stvar; else type=smvar; fi
     prefix="HG002_GRCh38_v5.0q_${type}"
     for suffix in vcf.gz vcf.gz.tbi benchmark.bed; do
-        wget -c "$HG002/v5.0q/$prefix.$suffix" -O "$WGS/$module/$prefix.$suffix"
+        wget -c "$RELEASE/$prefix.$suffix" -O "$WGS/$module/$prefix.$suffix"
     done
 done
 
@@ -78,21 +85,81 @@ if [[ "$MODE" != pangenome ]]; then
         mv "$WGS/trgt/repeats.bed.tmp" "$WGS/trgt/repeats.bed"
     fi
 
-    # TRGT: historical Tier 1 benchmark used in the chr20 evaluation
-    TR="$HG002/TandemRepeats_v1.0/GRCh38"
-    prefix=HG002_GRCh38_TandemRepeats_v1.0.1
-    for suffix in vcf.gz vcf.gz.tbi; do
-        wget -c "$TR/$prefix.$suffix" -O "$WGS/trgt/$prefix.$suffix"
+    # TRGT: use the official combined small/SV benchmark, not a naive merge.
+    # Discover its published filename if it was not specified explicitly.
+    combined=${GIAB_COMBINED_PREFIX:-}
+    if [[ -z "$combined" && -s "$WGS/trgt/giab_combined_prefix.txt" ]]; then
+        combined=$(cat "$WGS/trgt/giab_combined_prefix.txt")
+    fi
+    if [[ -z "$combined" ]]; then
+        listing=$(wget -qO- "$RELEASE/") || {
+            echo "Cannot read the GIAB v5.0q directory; inspect it and set GIAB_COMBINED_PREFIX." >&2
+            exit 1
+        }
+        # Require a matching VCF and BED and an identifiable combined name.
+        mapfile -t candidates < <(
+            printf '%s\n' "$listing" |
+                grep -oE 'HG002_GRCh38_v5\.0q[^"<>/[:space:]]*\.benchmark\.bed' |
+                sed 's/\.benchmark\.bed$//' | sort -u |
+                while IFS= read -r candidate; do
+                    case "$candidate" in
+                        HG002_GRCh38_v5.0q|*combined*|*joint*|*all*|*smvar*stvar*|*stvar*smvar*)
+                            if grep -Fq "$candidate.vcf.gz" <<< "$listing"; then
+                                printf '%s\n' "$candidate"
+                            fi ;;
+                    esac
+                done || true
+        )
+        if [[ ${#candidates[@]} != 1 ]]; then
+            echo "Cannot identify a unique combined GRCh38 v5.0q benchmark." >&2
+            printf 'Candidate prefix: %s\n' "${candidates[@]}" >&2
+            echo "Inspect the official release and set GIAB_COMBINED_PREFIX to the combined file prefix." >&2
+            exit 1
+        fi
+        combined=${candidates[0]}
+    fi
+    if [[ ! "$combined" =~ ^HG002_GRCh38_v5\.0q[A-Za-z0-9._-]*$ ||
+          "$combined" == HG002_GRCh38_v5.0q_smvar ||
+          "$combined" == HG002_GRCh38_v5.0q_stvar ]]; then
+        echo "Invalid combined benchmark prefix: $combined" >&2
+        exit 1
+    fi
+    echo "TRGT combined truth: $combined"
+    for suffix in vcf.gz benchmark.bed; do
+        wget -c "$RELEASE/$combined.$suffix" -O "$WGS/trgt/$combined.$suffix"
     done
-    wget -c "$TR/${prefix}_Tier1.bed.gz" -O "$WGS/trgt/${prefix}_Tier1.bed.gz"
+    # Build index locally; no assumption about the published index format.
+    bcftools index -f -t "$WGS/trgt/$combined.vcf.gz"
+    printf '%s\n' "$combined" > "$WGS/trgt/giab_combined_prefix.txt"
+    ln -sfn "$combined.vcf.gz" "$WGS/trgt/truth.vcf.gz"
+    ln -sfn "$combined.vcf.gz.tbi" "$WGS/trgt/truth.vcf.gz.tbi"
+    ln -sfn "$combined.benchmark.bed" "$WGS/trgt/truth.benchmark.bed"
 
-    # HiPhase: GIAB v4.2.1, partially phased small variants
-    PHASE="$HG002/NISTv4.2.1/GRCh38"
-    prefix=HG002_GRCh38_1_22_v4.2.1_benchmark
-    for suffix in vcf.gz vcf.gz.tbi; do
-        wget -c "$PHASE/$prefix.$suffix" -O "$WGS/hiphase/$prefix.$suffix"
+    # Select complete TRGT loci within the combined confidence regions.
+    # Keep the original Adotto catalog as pipeline input.
+    bedtools sort -i "$WGS/trgt/truth.benchmark.bed" | bedtools merge -i - \
+        > "$WGS/trgt/confident.merged.bed.tmp"
+    bedtools intersect -a "$WGS/trgt/repeats.bed" \
+        -b "$WGS/trgt/confident.merged.bed.tmp" -f 1 -u | cut -f1-3 \
+        > "$WGS/trgt/benchmark.trgt.bed.tmp"
+    rm -- "$WGS/trgt/confident.merged.bed.tmp"
+    [[ -s "$WGS/trgt/benchmark.trgt.bed.tmp" ]] || { echo "No complete TRGT loci in the confidence BED" >&2; exit 1; }
+    mv "$WGS/trgt/benchmark.trgt.bed.tmp" "$WGS/trgt/benchmark.trgt.bed"
+
+    # HiPhase: reuse the v5.0q small-variant truth and its own confidence BED.
+    # Verify actual phase information before any switch-error evaluation.
+    prefix=HG002_GRCh38_v5.0q_smvar
+    bcftools query -f '[%GT\n]' "$WGS/dv/$prefix.vcf.gz" |
+        awk -F'|' 'NF==2 && $1~/^[0-9]+$/ && $2~/^[0-9]+$/ && $1!=$2 {n++} END{print n+0}' \
+        > "$WGS/hiphase/phased_het_count.txt"
+    if [[ $(cat "$WGS/hiphase/phased_het_count.txt") == 0 ]]; then
+        echo "WARNING: v5.0q small-variant VCF contains no phased diploid heterozygotes; phasing evaluation not ready." >&2
+    fi
+    for suffix in vcf.gz vcf.gz.tbi benchmark.bed; do
+        ln -sfn "../dv/$prefix.$suffix" "$WGS/hiphase/$prefix.$suffix"
     done
-    wget -c "$PHASE/${prefix}_noinconsistent.bed" -O "$WGS/hiphase/${prefix}_noinconsistent.bed"
+    # Phase-block semantics (PS / chromosome-wide orientation) must be checked
+    # before running WhatsHap compare. No evaluation is performed here.
 
     download_bam "$WGS/HG002.bam"
 fi
