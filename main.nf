@@ -114,20 +114,6 @@ workflow {
 
         ch_all_vcfs.view()
 
-        if (params.vep) {
-
-            ch_vep_cache = Channel.value(
-                file(params.vep_cache, checkIfExists: true)
-            )
-
-            VEP(
-                // VEP does not need the TBI for sequential annotation.
-                ch_all_vcfs.map { meta, vcf, tbi -> tuple(meta, vcf) },
-                ch_vep_cache
-            )
-            ch_vep = VEP.out
-        }
-
         if (params.qc) {
             
             ch_vcfs_qc = ch_all_vcfs.map { meta, vcf, tbi -> tuple(meta, vcf) }
@@ -163,6 +149,21 @@ workflow {
 
         CALL(PACK.out, params.ref_path, ch_fasta)
         ch_all_vcfs = CALL.out
+    }
+
+
+    if (params.vep) {
+
+        ch_vep_cache = Channel.value(
+            file(params.vep_cache, checkIfExists: true)
+        )
+
+        VEP(
+            // VEP does not need the TBI for sequential annotation.
+            ch_all_vcfs.map { meta, vcf, tbi -> tuple(meta, vcf) },
+            ch_vep_cache
+        )
+        ch_vep = VEP.out
     }
 
     publish:
