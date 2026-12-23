@@ -7,9 +7,11 @@
 
 A modular Nextflow pipeline for long-read sequencing data analysis, specifically designed for PacBio HiFi reads, supporting both linear and pangenome graph-based references.
 
-The pipeline integrates complementary variant callers for the detection and characterisation of small variants, structural variants, tandem repeats and complex genomic loci, with optional haplotype phasing, functional annotation and quality control in the linear workflow.
+The pipeline integrates complementary variant callers for the detection and characterisation of small variants, structural variants, tandem repeats and complex genomic loci, with optional haplotype phasing and quality control in the linear workflow, and functional annotation with VEP and ClinVar in both workflows.
 
 The two analysis modes can be run independently and are selected through a single configuration parameter (`--linear`). Variant calls are preserved as tool-specific VCF files rather than merged into a consensus callset, retaining the specialised information provided by each caller.
+
+![Pipeline workflow](./assets/workflow.svg)
 
 ## Installation
 
@@ -82,8 +84,9 @@ Defaults below follow [`conf/params.config`](conf/params.config). Paths may need
 | `--paraphase` | `true` | Enable Paraphase |
 | `--bed_trgt` | `./data/repeats.bed` | Repeat catalogue |
 | `--te` | `./data/TEsequences.fasta` | Mobile-element FASTA |
-| `--vep` | `true` | Enable functional annotation |
+| `--vep` | `true` | Enable functional annotation in both workflows |
 | `--vep_cache` | Local path in config | Override with your local VEP cache |
+| `--clinvar` | `./data/clinvar/clinvar.vcf.gz` | Indexed GRCh38 ClinVar VCF for clinical annotation with VEP (requires the accompanying `.tbi` index) |
 | `--qc` | `true` | Enable MultiQC-based quality control |
 | `--bed_reg` | `.data/regions.bed` | Coverage BED (current default has a path typo; pass explicitly) |
 | `--ref` | `data/mhc.gbz` | GBZ graph |
