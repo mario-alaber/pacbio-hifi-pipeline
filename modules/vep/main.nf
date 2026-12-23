@@ -11,6 +11,9 @@ process VEP {
     output:
     tuple val(meta), path("*.vep.vcf")
 
+    when:
+    task.ext.when == null || task.ext.when
+
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: vcf.name.replaceFirst(/\.vcf(\.gz)?$/, '')

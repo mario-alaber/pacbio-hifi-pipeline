@@ -10,6 +10,9 @@ process PBMM2 {
     output:
     tuple val(meta), path("*.bam"), path("*.bam.bai")
 
+    when:
+    task.ext.when == null || task.ext.when
+
     script:
     def args = task.ext.args ?: ''
 

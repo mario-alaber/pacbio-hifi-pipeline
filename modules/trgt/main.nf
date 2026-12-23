@@ -15,6 +15,9 @@ process TRGT {
           emit: vari
     tuple val(meta), path("*.spanning.bam"), emit: span
 
+    when:
+    task.ext.when == null || task.ext.when
+
     script:
     def prefix = "${meta.id}.trgt"
     def args = task.ext.args ?: ''

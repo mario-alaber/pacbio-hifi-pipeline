@@ -1,11 +1,12 @@
 // MODULES: ./modules
 
+include { VEP       } from './modules/vep/main.nf'
+
 // Linear modules
 include { PBMM2     } from './modules/pbmm2/main.nf'
 include { HIPHASE   } from './modules/hiphase/main.nf'
 include { STELLER   } from './modules/steller/main.nf'
 include { PARAPHASE } from './modules/paraphase/main.nf'
-include { VEP       } from './modules/vep/main.nf'
 
 // Pangenome modules
 include { GIRAFFE   } from './modules/giraffe/main.nf'
