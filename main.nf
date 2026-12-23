@@ -151,18 +151,25 @@ workflow {
         ch_all_vcfs = CALL.out
     }
 
-
     if (params.vep) {
 
         ch_vep_cache = Channel.value(
             file(params.vep_cache, checkIfExists: true)
         )
 
-        VEP(
-            // VEP does not need the TBI for sequential annotation.
-            ch_all_vcfs.map { meta, vcf, tbi -> tuple(meta, vcf) },
-            ch_vep_cache
+        ch_clinvar = Channel.value(
+            tuple(
+                file(params.clinvar, checkIfExists: true),
+                file("${params.clinvar}.tbi", checkIfExists: true)
+            )
         )
+
+        VEP(
+            ch_all_vcfs.map { meta, vcf, tbi -> tuple(meta, vcf) },
+            ch_vep_cache,
+            ch_clinvar
+        )
+
         ch_vep = VEP.out
     }
 
