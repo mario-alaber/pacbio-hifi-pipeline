@@ -58,6 +58,8 @@ Replace `both` with `linear` or `pangenome` to prepare only the corresponding wo
 Once the required data have been downloaded and prepared, run the pipeline using the corresponding benchmarking profile:
 
 ```bash
+nextflow pull mario-alaber/pacbio-hifi-pipeline
+
 # Linear workflow
 nextflow run mario-alaber/pacbio-hifi-pipeline -profile benchmark_linear
 
