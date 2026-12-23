@@ -15,6 +15,8 @@ The two analysis modes can be run independently and are selected through a singl
 
 ## Installation
 
+### Cloning the repository
+
 ```bash
 git clone --recurse-submodules https://github.com/mario-alaber/pacbio-hifi-pipeline.git
 cd pacbio-hifi-pipeline
@@ -30,26 +32,26 @@ Conda integration is enabled in [`nextflow.config`](nextflow.config). The pipeli
 
 ### Data
 
-From the project root, run the `download_data.sh` script to download the PacBio HiFi reads, reference genomes, and GIAB benchmark truth sets. The script supports three modes, allowing you to prepare data for the linear workflow, the pangenome workflow, or both.
+Download the setup files:
 
 ```bash
-# Linear workflow
-bash download_data.sh linear
+wget https://raw.githubusercontent.com/mario-alaber/pacbio-hifi-pipeline/main/benchmark_environment.yml
 
-# Pangenome workflow
-bash download_data.sh pangenome
-
-# Both workflows
-bash download_data.sh both
+wget https://raw.githubusercontent.com/mario-alaber/pacbio-hifi-pipeline/main/download_benchmark.sh
 ```
 
-To download the pangenome data without generating the graph indexes:
+Create the enviroment and download the data files:
 
 ```bash
-PREPARE_GRAPH=0 bash download_data.sh pangenome
+conda env create -f benchmark_environment.yml
+conda activate benchmark_data
+
+bash download_benchmark.sh both
+
+conda deactivate
 ```
 
-At least 1 TB of available disk space is recommended for data preparation and full-genome execution of both workflows, including intermediate files and benchmark results. Storage requirements may vary depending on the selected workflow.
+Replace `both` with `linear` or `pangenome` to prepare only the corresponding workflow. The script uses `data/` relative to the current directory.
 
 ## Usage
 
@@ -57,10 +59,10 @@ Once the required data have been downloaded and prepared, run the pipeline using
 
 ```bash
 # Linear workflow
-nextflow run . -profile benchmark_linear
+nextflow run mario-alaber/pacbio-hifi-pipeline -profile benchmark_linear
 
 # Pangenome workflow
-nextflow run . -profile benchmark_pangenome
+nextflow run mario-alaber/pacbio-hifi-pipeline -profile benchmark_pangenome
 ```
 
 Both workflows can be executed independently. Add the `-resume` option to resume a previous execution and reuse cached results.
