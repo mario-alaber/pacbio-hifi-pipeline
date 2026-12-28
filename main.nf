@@ -29,23 +29,24 @@ workflow {
     def fasta = file(params.fasta, checkIfExists: true)
     def fai = file("${fasta}.fai", checkIfExists: true)
 
-    ch_fasta = Channel.value(tuple(fasta, fai))
+    ch_fasta = channel.value(tuple(fasta, fai))
 
     // Publication channels (unused channels remain empty).
-    ch_align     = Channel.empty()
-    ch_hbam      = Channel.empty()
-    ch_all_vcfs  = Channel.empty()
-    ch_trgtspan  = Channel.empty()
-    ch_paraphase = Channel.empty()
-    ch_vep       = Channel.empty()
-    ch_qc        = Channel.empty()
-    ch_graph     = Channel.empty()
+    ch_align      = channel.empty()
+    ch_hbam       = channel.empty()
+    ch_all_vcfs   = channel.empty()
+    ch_trgtspan   = channel.empty()
+    ch_trannotate = channel.empty()
+    ch_paraphase  = channel.empty()
+    ch_vep        = channel.empty()
+    ch_qc         = channel.empty()
+    ch_graph      = channel.empty()
 
     // LINEAR PIPELINE
     if (params.linear) {
 
         // Import unaligned HiFi reads in BAM format.
-        ch_read = Channel.fromPath(params.bam ?: "${params.datadir}/*.bam", checkIfExists: true)
+        ch_read = channel.fromPath(params.bam ?: "${params.datadir}/*.bam", checkIfExists: true)
             .map { bam ->
                 def meta = [
                     // The id will be the name of the sample ignoring the '.targeted'.
@@ -64,6 +65,7 @@ workflow {
         LINEAR_VC(ch_align, ch_fasta)
         ch_raw_vcfs = LINEAR_VC.out.vcfs
         ch_trgtspan = LINEAR_VC.out.span
+        ch_trannotate = LINEAR_VC.out.trannotate
 
         // HiPhase requires at least one active variant caller.
         if (params.hiphase && (params.trgt || params.dv || params.pbsv)) {
@@ -77,14 +79,14 @@ workflow {
             // Emit one (meta, vcf, tbi) tuple per variant file.
             ch_all_vcfs = HIPHASE.out.vari.flatMap { meta, vcfs, tbis ->
                 vcfs.collect { vcf ->
-                    tuple(meta, vcf, tbis.find { it.name == "${vcf.name}.tbi" })
+                    tuple(meta, vcf, tbis.find { tbi -> tbi.name == "${vcf.name}.tbi" })
                 }
             }
 
             // sTELLeR requires haplotagged reads.
             if (params.steller) {
 
-                ch_te = Channel.value(file(params.te, checkIfExists: true))
+                ch_te = channel.value(file(params.te, checkIfExists: true))
 
                 STELLER(ch_hbam, ch_fasta, ch_te)
                 ch_all_vcfs = ch_all_vcfs.mix(STELLER.out.vari)
@@ -105,7 +107,7 @@ workflow {
             ch_all_vcfs = ch_all_vcfs.mix(
                 PARAPHASE.out.vari.flatMap { meta, vcfs, tbis ->
                     vcfs.collect { vcf ->
-                        tuple(meta, vcf, tbis.find { it.name == "${vcf.name}.tbi" })
+                        tuple(meta, vcf, tbis.find { tbi -> tbi.name == "${vcf.name}.tbi" })
                     }
                 }
             )
@@ -128,13 +130,13 @@ workflow {
     } else {
 
         // Import unaligned FASTQ reads.
-        ch_read = Channel.fromPath(params.fastq ?: "${params.datadir}/*.fastq", checkIfExists: true)
+        ch_read = channel.fromPath(params.fastq ?: "${params.datadir}/*.fastq", checkIfExists: true)
             .map { fastq -> tuple([id: fastq.baseName], fastq) }
             .view()
 
         // GBZ for mapping and a compatible packed graph for augmentation.
-        ch_gbz = Channel.value(file(params.ref, checkIfExists: true))
-        ch_pg  = Channel.value(file(params.pg, checkIfExists: true))
+        ch_gbz = channel.value(file(params.ref, checkIfExists: true))
+        ch_pg  = channel.value(file(params.pg, checkIfExists: true))
 
         GIRAFFE(ch_read, ch_gbz)
         ch_align = GIRAFFE.out
@@ -154,11 +156,11 @@ workflow {
 
     if (params.vep) {
 
-        ch_vep_cache = Channel.value(
+        ch_vep_cache = channel.value(
             file(params.vep_cache, checkIfExists: true)
         )
 
-        ch_clinvar = Channel.value(
+        ch_clinvar = channel.value(
             tuple(
                 file(params.clinvar, checkIfExists: true),
                 file("${params.clinvar}.tbi", checkIfExists: true)
@@ -180,6 +182,7 @@ workflow {
     haplotagged = ch_hbam
     vcfs        = ch_all_vcfs
     trgtSpan    = ch_trgtspan
+    trannotate  = ch_trannotate
     paraphase   = ch_paraphase
     vep         = ch_vep
     qc          = ch_qc
@@ -192,8 +195,9 @@ output {
     haplotagged { path { item -> "${item[0].id}/alignment/" } }
     vcfs        { path { item -> "${item[0].id}/vcfs/" } }
     trgtSpan    { path { item -> "${item[0].id}/trgt/" } }
+    trannotate  { path { item -> "${item[0].id}/vcfs/annotated/trannotate/" } }
     paraphase   { path { item -> "${item[0].id}/paraphase/" } }
-    vep         { path { item -> "${item[0].id}/vcfs/annotated/" } }
+    vep         { path { item -> "${item[0].id}/vcfs/annotated/vep/" } }
     qc          { path { item -> "qc/" } }
     graph       { path { item -> "${item[0].id}/graph/" } }
 }

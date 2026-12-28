@@ -1,0 +1,50 @@
+name: trannotate
+description: Annotate tandem repeat variants with overlapping disease-associated loci from STRchive.
+keywords:
+  - tandem-repeats
+  - annotation
+  - strchive
+  - vcf
+tools:
+  - bcftools:
+      description: Annotate and index variant files.
+      homepage: https://github.com/samtools/bcftools
+  - htslib:
+      description: Compress and index genomic annotation files.
+      homepage: https://github.com/samtools/htslib
+input:
+  - - meta:
+        type: map
+        description: Sample metadata map.
+    - vcf:
+        type: file
+        description: TRGT variant calls.
+        pattern: '*.trgt.vcf.gz'
+        ontologies: []
+    - tbi:
+        type: file
+        description: Index of the input VCF.
+        pattern: '*.vcf.gz.tbi'
+        ontologies: []
+  - strchive:
+      type: file
+      description: STRchive catalogue of disease-associated tandem repeat loci.
+      pattern: '*.{bed,bed.gz}'
+      ontologies: []
+output:
+  annotated:
+    - - meta:
+          type: map
+          description: Sample metadata map.
+      - '*.trannotate.vcf.gz':
+          type: file
+          description: VCF annotated with overlapping STRchive locus identifiers.
+          pattern: '*.trannotate.vcf.gz'
+          ontologies: []
+      - '*.trannotate.vcf.gz.tbi':
+          type: file
+          description: Index of the annotated VCF.
+          pattern: '*.trannotate.vcf.gz.tbi'
+          ontologies: []
+authors: []
+maintainers: []

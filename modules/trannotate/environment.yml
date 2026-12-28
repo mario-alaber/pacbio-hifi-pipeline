@@ -1,0 +1,11 @@
+name: trannotate
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - bioconda::bcftools=1.25
+  - bioconda::htslib
+  - gzip
+  - coreutils
+  - grep

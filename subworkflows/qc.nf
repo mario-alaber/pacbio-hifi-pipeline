@@ -18,7 +18,7 @@ workflow QC {
     UBAM_QC(ubam)
 
     // Alignment analysis with Samtools and Mosdepth
-    ch_bed = Channel.value(file(params.bed_reg))
+    ch_bed = channel.value(file(params.bed_reg))
 
     ALIGN_QC(align, ch_bed)
 
