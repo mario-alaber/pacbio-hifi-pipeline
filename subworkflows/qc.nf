@@ -9,7 +9,6 @@ workflow QC {
 
     ubam
     align
-    bed
     vcfs
 
     main:

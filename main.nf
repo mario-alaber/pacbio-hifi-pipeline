@@ -121,7 +121,7 @@ workflow {
             
             ch_vcfs_qc = ch_all_vcfs.map { meta, vcf, tbi -> tuple(meta, vcf) }
 
-            QC(ch_read, ch_align, params.bed_reg, ch_vcfs_qc)
+            QC(ch_read, ch_align, ch_vcfs_qc)
 
             ch_qc = QC.out.multiqcReport.mix(QC.out.multiqcData)
         }
