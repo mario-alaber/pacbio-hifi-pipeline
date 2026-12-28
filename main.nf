@@ -119,7 +119,7 @@ workflow {
 
         if (params.qc) {
             
-            ch_vcfs_qc = ch_all_vcfs.map { meta, vcf, tbi -> tuple(meta, vcf) }
+            ch_vcfs_qc = ch_all_vcfs.map { meta, vcf, _tbi -> tuple(meta, vcf) }
 
             QC(ch_read, ch_align, ch_vcfs_qc)
 
@@ -168,7 +168,7 @@ workflow {
         )
 
         VEP(
-            ch_all_vcfs.map { meta, vcf, tbi -> tuple(meta, vcf) },
+            ch_all_vcfs.map { meta, vcf, _tbi -> tuple(meta, vcf) },
             ch_vep_cache,
             ch_clinvar
         )

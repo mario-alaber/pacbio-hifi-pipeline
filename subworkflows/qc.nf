@@ -31,7 +31,7 @@ workflow QC {
             ALIGN_QC.out.mosdepth,
             VCF_QC.out.txt
         )
-        .map { meta, files -> files }
+        .map { meta, _files -> files }
         .flatten()
         .collect()
 
