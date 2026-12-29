@@ -1,190 +1,226 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1291" height="748" viewBox="152 84 1291 748" role="img" aria-labelledby="title desc">
-<title id="title">PacBio HiFi variant calling pipeline</title><desc id="desc">Vector reconstruction of the supplied linear and pangenome workflow, with transparent exterior and opaque white file icons and process boxes.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1252" height="794" viewBox="0 0 1252 794">
+<title>PacBio HiFi pipeline — linear and pangenome workflows</title>
+<desc>Editable reconstruction of the supplied pipeline diagram.</desc>
 <defs>
-<marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ff343a"/></marker>
-<marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ff7b13"/></marker>
-<marker id="arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffb74b"/></marker>
-<marker id="arrow-vcf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#0099af"/></marker>
-<marker id="arrow-phase" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#50d28b"/></marker>
-<marker id="arrow-annot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#7ed24e"/></marker>
-<marker id="arrow-gam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#f58ec2"/></marker>
-<marker id="arrow-aug" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#f45bdf"/></marker>
-<marker id="arrow-gfa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#d96578"/></marker>
-<marker id="arrow-pack" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#8c72f3"/></marker>
-<marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#777777"/></marker>
-<marker id="arrow-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#111111"/></marker>
+<marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#fa343b"/></marker>
+<marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#ff8025"/></marker>
+<marker id="arrow-yellow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#fdb94d"/></marker>
+<marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#0796a9"/></marker>
+<marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#50d38a"/></marker>
+<marker id="arrow-lime" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#86d752"/></marker>
+<marker id="arrow-pink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#fc8bbd"/></marker>
+<marker id="arrow-magenta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#f65bd7"/></marker>
+<marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#8c70f2"/></marker>
+<marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#777777"/></marker>
+<marker id="arrow-gfa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#d96579"/></marker>
+<marker id="arrow-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#111111"/></marker>
 </defs>
-<g id="group-panels">
-<rect x="521" y="365" width="248" height="310" rx="11" fill="#dcdedf" stroke="none" stroke-width="0"/>
-<rect x="271" y="689" width="1162" height="133" rx="10" fill="#dcdedf" stroke="none" stroke-width="0"/>
+<g id="background">
+<rect x="5" y="4" width="65" height="194" rx="9" fill="#fff" stroke="#111" stroke-width="2.8"/>
+<rect x="5" y="200" width="65" height="589" rx="9" fill="#fff" stroke="#111" stroke-width="2.8"/>
+<text x="37.5" y="101" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" transform="rotate(-90 37.5 101)">PANGENOME</text>
+<text x="37.5" y="494" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" transform="rotate(-90 37.5 494)">LINEAR</text>
+<rect x="336" y="289" width="290" height="364" rx="9" fill="#dedfe1" stroke="none" stroke-width="0"/>
+<rect x="104" y="666" width="1078" height="124" rx="11" fill="#dedfe1" stroke="none" stroke-width="0"/>
 </g>
-<rect x="164" y="96" width="69" height="163" rx="10" fill="#ffffff" stroke="#111111" stroke-width="2.8"/>
-<text x="198.5" y="177.5" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" transform="rotate(-90 198.5 177.5)">PANGENOME</text>
-<rect x="164" y="261" width="69" height="559" rx="10" fill="#ffffff" stroke="#111111" stroke-width="2.8"/>
-<text x="198.5" y="540.5" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" transform="rotate(-90 198.5 540.5)">LINEAR</text>
-<g id="pangenome-connections">
-<path d="M 427 175 H 474" fill="none" stroke="#f58ec2" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-gam)"/>
-<path d="M 571 175 H 619" fill="none" stroke="#f45bdf" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-aug)"/>
-<path d="M 584 175 Q 595 175 595 164 V 145" fill="none" stroke="#d96578" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="595" cy="145" r="5.8" fill="#d96578"/>
-<path d="M 716 175 H 764" fill="none" stroke="#8c72f3" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-pack)"/>
-<path d="M 861 175 H 1047 Q 1060 175 1060 188 V 259 Q 1060 272 1073 272 H 1236" fill="none" stroke="#0099af" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-vcf)"/>
+<g id="connections">
+<path d="M249 115 H292" fill="none" stroke="#fc8bbd" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-pink)"/>
+<path d="M383 115 H426" fill="none" stroke="#f65bd7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-magenta)"/>
+<path d="M518 115 H561" fill="none" stroke="#8c70f2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-purple)"/>
+<path d="M652 115 H892 Q901 115 901 125 V177 Q901 188 912 188 H1063" fill="none" stroke="#0796a9" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
+<path d="M390 115 H396 Q405 115 405 106 V87" fill="none" stroke="#d96579" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="405" cy="87" r="5.5" fill="#d96579"/>
+<path d="M249 515 H380" fill="none" stroke="#fa343b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
+<path d="M300 515 H302 Q312 515 312 505 V254 Q312 245 321 245 H380" fill="none" stroke="#fa343b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
+<path d="M302 515 H304 Q312 515 312 525 V707 Q312 718 323 718 H380" fill="none" stroke="#fa343b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
+<path d="M338 515 H340 Q350 515 350 505 V436 Q350 426 360 426 H380" fill="none" stroke="#fa343b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
+<path d="M339 515 H340 Q350 515 350 525 V594 Q350 604 360 604 H380" fill="none" stroke="#fa343b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
+<path d="M261 515 H269 Q279 515 279 525 V544" fill="none" stroke="#fa343b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="279" cy="544" r="5.5" fill="#fa343b"/>
+<path d="M471 426 H489 Q498 426 498 436 V505 Q498 515 508 515 H644" fill="none" stroke="#0796a9" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
+<path d="M471 515 H644" fill="none" stroke="#0796a9" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
+<path d="M471 604 H489 Q498 604 498 594 V525 Q498 515 508 515" fill="none" stroke="#0796a9" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M481 426 H488 Q498 426 498 416 V343 Q498 333 508 333 H526" fill="none" stroke="#0796a9" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
+<path d="M471 426 H520" fill="none" stroke="#ff8025" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="520" cy="426" r="5.5" fill="#ff8025"/>
+<path d="M617 334 H638" fill="none" stroke="#86d752" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="638" cy="334" r="5.5" fill="#86d752"/>
+<path d="M471 245 H890 Q900 245 900 235 V220 Q900 210 910 210 H1063" fill="none" stroke="#50d38a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+<path d="M492 245 H496 Q504 245 504 235 V225 Q504 217 513 217 H520" fill="none" stroke="#777777" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="520" cy="217" r="5.5" fill="#777777"/>
+<path d="M735 515 H889 Q899 515 899 505 V220 Q899 210 909 210 H1063" fill="none" stroke="#50d38a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+<path d="M870 426 H889 Q899 426 899 416" fill="none" stroke="#50d38a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M735 515 H747 Q757 515 757 505 V437 Q757 426 767 426 H779" fill="none" stroke="#fdb94d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-yellow)"/>
+<path d="M757 496 V495 Q757 486 768 486 H773" fill="none" stroke="#fdb94d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="773" cy="486" r="5.5" fill="#fdb94d"/>
+<path d="M889 515 Q899 515 899 525 V708 Q899 718 910 718 H944" fill="none" stroke="#50d38a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+<path d="M249 718 H282 Q292 718 292 728 V761 Q292 771 302 771 H1042 Q1053 771 1053 760 V728 Q1053 718 1063 718 H1079" fill="none" stroke="#777777" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-gray)"/>
+<path d="M471 718 H500 Q510 718 510 728 V761 Q510 771 520 771" fill="none" stroke="#777777" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1035 718 H1079" fill="none" stroke="#777777" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-gray)"/>
+<path d="M1169 718 H1191" fill="none" stroke="#777777" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1191" cy="718" r="5.5" fill="#777777"/>
+<path d="M1154 199 H1175" fill="none" stroke="#86d752" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1175" cy="199" r="5.5" fill="#86d752"/>
 </g>
-<g id="linear-alignment-connections">
-<path d="M 427 525 H 568" fill="none" stroke="#ff343a" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
-<path d="M 481 525 Q 495 525 495 511 V 324 Q 495 311 508 311 H 568" fill="none" stroke="#ff343a" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
-<path d="M 481 525 Q 495 525 495 539 V 731 Q 495 744 508 744 H 568" fill="none" stroke="#ff343a" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
-<path d="M 522 525 Q 536 525 536 512 V 442 Q 536 429 549 429 H 568" fill="none" stroke="#ff343a" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
-<path d="M 522 525 Q 536 525 536 539 V 608 Q 536 621 549 621 H 568" fill="none" stroke="#ff343a" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
-<path d="M 446 525 Q 459 525 459 538 V 556" fill="none" stroke="#ff343a" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="459" cy="556" r="5.8" fill="#ff343a"/>
+<g id="processes">
+<g id="process-giraffe">
+<rect x="159" y="83" width="90" height="64" rx="9" fill="#e5ebef" stroke="#111" stroke-width="2.8"/>
+<text x="204.0" y="115.0" font-family="Arial, Helvetica, sans-serif" font-size="8.9" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >GIRAFFE</text>
 </g>
-<g id="variant-connections">
-<path d="M 666 429 H 690 Q 696 429 696 438 V 511 Q 696 525 710 525" fill="none" stroke="#0099af" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M 666 525 H 783" fill="none" stroke="#0099af" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-vcf)"/>
-<path d="M 666 621 H 682 Q 696 621 696 607 V 539 Q 696 525 710 525" fill="none" stroke="#0099af" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M 697 429 H 720" fill="none" stroke="#ff7b13" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="720" cy="429" r="5.8" fill="#ff7b13"/>
-<path d="M 666 311 H 688 Q 702 311 702 298 V 292 Q 702 281 719 281" fill="none" stroke="#777777" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="719" cy="281" r="5.8" fill="#777777"/>
-<path d="M 666 311 H 1046 Q 1059 311 1059 304 Q 1059 297 1072 297 H 1236" fill="none" stroke="#50d28b" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-phase)"/>
-<path d="M 881 525 H 1046 Q 1059 525 1059 512 V 311" fill="none" stroke="#50d28b" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M 881 525 H 1046 Q 1059 525 1059 539 V 731 Q 1059 744 1072 744 H 1107" fill="none" stroke="#50d28b" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-phase)"/>
-<path d="M 1026 429 H 1046 Q 1059 429 1059 416" fill="none" stroke="#50d28b" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M 892 525 Q 905 525 905 512 V 442 Q 905 429 918 429 H 928" fill="none" stroke="#ffb74b" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-gold)"/>
-<path d="M 905 494 H 921" fill="none" stroke="#ffb74b" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="921" cy="494" r="5.8" fill="#ffb74b"/>
-<path d="M 1333 284 H 1357" fill="none" stroke="#7ed24e" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="1357" cy="284" r="5.8" fill="#7ed24e"/>
+<g id="process-augment">
+<rect x="293" y="83" width="90" height="64" rx="9" fill="#e5ebef" stroke="#111" stroke-width="2.8"/>
+<text x="338.0" y="115.0" font-family="Arial, Helvetica, sans-serif" font-size="8.9" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >AUGMENT</text>
 </g>
-<g id="qc-connections">
-<path d="M 427 744 H 430 Q 437 744 437 753 V 789 Q 437 802 450 802 H 1212 Q 1225 802 1225 789 V 757 Q 1225 744 1238 744 H 1252" fill="none" stroke="#777777" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-gray)"/>
-<path d="M 666 744 H 670 Q 677 744 677 753 V 789 Q 677 802 690 802" fill="none" stroke="#777777" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M 1205 744 H 1252" fill="none" stroke="#777777" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-gray)"/>
-<path d="M 1350 744 H 1373" fill="none" stroke="#777777" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="1373" cy="744" r="5.8" fill="#777777"/>
+<g id="process-pack">
+<rect x="427" y="83" width="90" height="64" rx="9" fill="#e5ebef" stroke="#111" stroke-width="2.8"/>
+<text x="472.0" y="115.0" font-family="Arial, Helvetica, sans-serif" font-size="8.9" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >PACK</text>
 </g>
-<g id="pangenome-processes">
-<rect x="330" y="141" width="97" height="69" rx="11" fill="#ffffff" stroke="#111111" stroke-width="2.8"/>
-<text x="378.5" y="175.5" font-family="Arial, Liberation Sans, sans-serif" font-size="10.2" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >GIRAFFE</text>
-<rect x="474" y="141" width="97" height="69" rx="11" fill="#ffffff" stroke="#111111" stroke-width="2.8"/>
-<text x="522.5" y="175.5" font-family="Arial, Liberation Sans, sans-serif" font-size="10.2" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >AUGMENT</text>
-<rect x="619" y="141" width="97" height="69" rx="11" fill="#ffffff" stroke="#111111" stroke-width="2.8"/>
-<text x="667.5" y="175.5" font-family="Arial, Liberation Sans, sans-serif" font-size="10.2" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >PACK</text>
-<rect x="764" y="141" width="97" height="69" rx="11" fill="#ffffff" stroke="#111111" stroke-width="2.8"/>
-<text x="812.5" y="175.5" font-family="Arial, Liberation Sans, sans-serif" font-size="10.2" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >CALL</text>
-<g><path d="M 286 126 H 308 L 317 135 V 168 H 286 Z" fill="#fff" stroke="#111111" stroke-width="2.8" stroke-linejoin="round"/><path d="M 308 126 V 135 H 317" fill="#fff" stroke="#111111" stroke-width="2.3" stroke-linejoin="round"/>
-<text x="301.5" y="148.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >fastq</text>
+<g id="process-call">
+<rect x="562" y="83" width="90" height="64" rx="9" fill="#e5ebef" stroke="#111" stroke-width="2.8"/>
+<text x="607.0" y="115.0" font-family="Arial, Helvetica, sans-serif" font-size="8.9" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >CALL</text>
 </g>
-<g><path d="M 286 183 H 308 L 317 192 V 225 H 286 Z" fill="#fff" stroke="#111111" stroke-width="2.8" stroke-linejoin="round"/><path d="M 308 183 V 192 H 317" fill="#fff" stroke="#111111" stroke-width="2.3" stroke-linejoin="round"/>
-<text x="301.5" y="205.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >gbz</text>
+<g id="process-vep">
+<rect x="1064" y="167" width="90" height="64" rx="9" fill="#e5ebef" stroke="#111" stroke-width="2.8"/>
+<text x="1109.0" y="199.0" font-family="Arial, Helvetica, sans-serif" font-size="8.9" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >VEP</text>
 </g>
-<g><path d="M 437 124 H 459 L 468 133 V 166 H 437 Z" fill="#fff" stroke="#111111" stroke-width="2.8" stroke-linejoin="round"/><path d="M 459 124 V 133 H 468" fill="#fff" stroke="#111111" stroke-width="2.3" stroke-linejoin="round"/>
-<text x="452.5" y="146.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >pg</text>
+<g id="process-paraphase">
+<rect x="381" y="213" width="90" height="64" rx="9" fill="#e5ebef" stroke="#111" stroke-width="2.8"/>
+<text x="426.0" y="245.0" font-family="Arial, Helvetica, sans-serif" font-size="8.9" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >PARAPHASE</text>
 </g>
-<g><path d="M 580 96 H 602 L 611 105 V 138 H 580 Z" fill="#fff" stroke="#d96578" stroke-width="2.8" stroke-linejoin="round"/><path d="M 602 96 V 105 H 611" fill="#fff" stroke="#d96578" stroke-width="2.3" stroke-linejoin="round"/>
-<text x="595.5" y="113.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >gfa</text>
-<text x="595.5" y="123.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >aug</text>
+<g id="process-trannotate">
+<rect x="526" y="301" width="90" height="64" rx="9" fill="#e5ebef" stroke="#111" stroke-width="2.8"/>
+<text x="571.0" y="333.0" font-family="Arial, Helvetica, sans-serif" font-size="8.9" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >TRANNOTATE</text>
 </g>
-<g><path d="M 728 124 H 750 L 759 133 V 166 H 728 Z" fill="#fff" stroke="#111111" stroke-width="2.8" stroke-linejoin="round"/><path d="M 750 124 V 133 H 759" fill="#fff" stroke="#111111" stroke-width="2.3" stroke-linejoin="round"/>
-<text x="743.5" y="141.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >fasta</text>
-<text x="743.5" y="151.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >ref</text>
+<g id="process-trgt">
+<rect x="381" y="394" width="90" height="64" rx="9" fill="#e5ebef" stroke="#111" stroke-width="2.8"/>
+<text x="426.0" y="426.0" font-family="Arial, Helvetica, sans-serif" font-size="8.9" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >TRGT</text>
 </g>
-</g><g id="linear-processes">
-<rect x="330" y="491" width="97" height="69" rx="11" fill="#ffffff" stroke="#111111" stroke-width="2.8"/>
-<text x="378.5" y="525.5" font-family="Arial, Liberation Sans, sans-serif" font-size="10.2" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >PBMM2</text>
-<rect x="569" y="277" width="97" height="69" rx="11" fill="#ffffff" stroke="#111111" stroke-width="2.8"/>
-<text x="617.5" y="311.5" font-family="Arial, Liberation Sans, sans-serif" font-size="10.2" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >PARAPHASE</text>
-<rect x="569" y="395" width="97" height="69" rx="11" fill="#ffffff" stroke="#111111" stroke-width="2.8"/>
-<text x="617.5" y="429.5" font-family="Arial, Liberation Sans, sans-serif" font-size="10.2" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >TRGT</text>
-<rect x="569" y="491" width="97" height="69" rx="11" fill="#ffffff" stroke="#111111" stroke-width="2.8"/>
-<text x="617.5" y="525.5" font-family="Arial, Liberation Sans, sans-serif" font-size="10.2" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >DEEPVARIANT</text>
-<rect x="569" y="587" width="97" height="69" rx="11" fill="#ffffff" stroke="#111111" stroke-width="2.8"/>
-<text x="617.5" y="621.5" font-family="Arial, Liberation Sans, sans-serif" font-size="10.2" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >PBSV</text>
-<rect x="784" y="491" width="97" height="69" rx="11" fill="#ffffff" stroke="#111111" stroke-width="2.8"/>
-<text x="832.5" y="525.5" font-family="Arial, Liberation Sans, sans-serif" font-size="10.2" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >HIPHASE</text>
-<rect x="929" y="395" width="97" height="69" rx="11" fill="#ffffff" stroke="#111111" stroke-width="2.8"/>
-<text x="977.5" y="429.5" font-family="Arial, Liberation Sans, sans-serif" font-size="10.2" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >STELLER</text>
-<g><path d="M 286 475 H 308 L 317 484 V 517 H 286 Z" fill="#fff" stroke="#111111" stroke-width="2.8" stroke-linejoin="round"/><path d="M 308 475 V 484 H 317" fill="#fff" stroke="#111111" stroke-width="2.3" stroke-linejoin="round"/>
-<text x="301.5" y="497.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >ubam</text>
+<g id="process-deepvariant">
+<rect x="381" y="483" width="90" height="64" rx="9" fill="#e5ebef" stroke="#111" stroke-width="2.8"/>
+<text x="426.0" y="515.0" font-family="Arial, Helvetica, sans-serif" font-size="8.9" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >DEEPVARIANT</text>
 </g>
-<g><path d="M 286 533 H 308 L 317 542 V 575 H 286 Z" fill="#fff" stroke="#111111" stroke-width="2.8" stroke-linejoin="round"/><path d="M 308 533 V 542 H 317" fill="#fff" stroke="#111111" stroke-width="2.3" stroke-linejoin="round"/>
-<text x="301.5" y="550.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >fasta</text>
-<text x="301.5" y="560.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >ref</text>
+<g id="process-pbsv">
+<rect x="381" y="572" width="90" height="64" rx="9" fill="#e5ebef" stroke="#111" stroke-width="2.8"/>
+<text x="426.0" y="604.0" font-family="Arial, Helvetica, sans-serif" font-size="8.9" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >PBSV</text>
 </g>
-<g><path d="M 444 565 H 466 L 475 574 V 607 H 444 Z" fill="#fff" stroke="#ff343a" stroke-width="2.8" stroke-linejoin="round"/><path d="M 466 565 V 574 H 475" fill="#fff" stroke="#ff343a" stroke-width="2.3" stroke-linejoin="round"/>
-<text x="459.5" y="587.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >bam</text>
+<g id="process-pbmm2">
+<rect x="159" y="483" width="90" height="64" rx="9" fill="#e5ebef" stroke="#111" stroke-width="2.8"/>
+<text x="204.0" y="515.0" font-family="Arial, Helvetica, sans-serif" font-size="8.9" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >PBMM2</text>
 </g>
-<g><path d="M 532 378 H 554 L 563 387 V 420 H 532 Z" fill="#fff" stroke="#111111" stroke-width="2.8" stroke-linejoin="round"/><path d="M 554 378 V 387 H 563" fill="#fff" stroke="#111111" stroke-width="2.3" stroke-linejoin="round"/>
-<text x="547.5" y="395.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >bed</text>
-<text x="547.5" y="405.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >trgt</text>
+<g id="process-hiphase">
+<rect x="645" y="483" width="90" height="64" rx="9" fill="#e5ebef" stroke="#111" stroke-width="2.8"/>
+<text x="690.0" y="515.0" font-family="Arial, Helvetica, sans-serif" font-size="8.9" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >HIPHASE</text>
 </g>
-<g><path d="M 726 408 H 748 L 757 417 V 450 H 726 Z" fill="#fff" stroke="#ff7b13" stroke-width="2.8" stroke-linejoin="round"/><path d="M 748 408 V 417 H 757" fill="#fff" stroke="#ff7b13" stroke-width="2.3" stroke-linejoin="round"/>
-<text x="741.5" y="425.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >bam</text>
-<text x="741.5" y="435.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >span</text>
+<g id="process-steller">
+<rect x="779" y="394" width="90" height="64" rx="9" fill="#e5ebef" stroke="#111" stroke-width="2.8"/>
+<text x="824.0" y="426.0" font-family="Arial, Helvetica, sans-serif" font-size="8.9" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >STELLER</text>
 </g>
-<g><path d="M 727 261 H 749 L 758 270 V 303 H 727 Z" fill="#fff" stroke="#777777" stroke-width="2.8" stroke-linejoin="round"/><path d="M 749 261 V 270 H 758" fill="#fff" stroke="#777777" stroke-width="2.3" stroke-linejoin="round"/>
-<text x="742.5" y="283.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >json</text>
+<g id="process-ubam_qc">
+<rect x="159" y="686" width="90" height="64" rx="9" fill="#e5ebef" stroke="#111" stroke-width="2.8"/>
+<text x="204.0" y="718.0" font-family="Arial, Helvetica, sans-serif" font-size="8.9" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >UBAM_QC</text>
 </g>
-<g><path d="M 892 378 H 914 L 923 387 V 420 H 892 Z" fill="#fff" stroke="#111111" stroke-width="2.8" stroke-linejoin="round"/><path d="M 914 378 V 387 H 923" fill="#fff" stroke="#111111" stroke-width="2.3" stroke-linejoin="round"/>
-<text x="907.5" y="395.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >fasta</text>
-<text x="907.5" y="405.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >te</text>
+<g id="process-align_qc">
+<rect x="381" y="686" width="90" height="64" rx="9" fill="#e5ebef" stroke="#111" stroke-width="2.8"/>
+<text x="426.0" y="718.0" font-family="Arial, Helvetica, sans-serif" font-size="8.9" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >ALIGN_QC</text>
 </g>
-<g><path d="M 928 473 H 950 L 959 482 V 515 H 928 Z" fill="#fff" stroke="#ffb74b" stroke-width="2.8" stroke-linejoin="round"/><path d="M 950 473 V 482 H 959" fill="#fff" stroke="#ffb74b" stroke-width="2.3" stroke-linejoin="round"/>
-<text x="943.5" y="495.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >hbam</text>
+<g id="process-vcf_qc">
+<rect x="945" y="686" width="90" height="64" rx="9" fill="#e5ebef" stroke="#111" stroke-width="2.8"/>
+<text x="990.0" y="718.0" font-family="Arial, Helvetica, sans-serif" font-size="8.9" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >VCF_QC</text>
 </g>
-</g><g id="annotation">
-<rect x="1236" y="250" width="97" height="69" rx="11" fill="#ffffff" stroke="#111111" stroke-width="2.8"/>
-<text x="1284.5" y="284.5" font-family="Arial, Liberation Sans, sans-serif" font-size="10.2" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >VEP</text>
-<g><path d="M 1245 199 H 1267 L 1276 208 V 241 H 1245 Z" fill="#fff" stroke="#111111" stroke-width="2.8" stroke-linejoin="round"/><path d="M 1267 199 V 208 H 1276" fill="#fff" stroke="#111111" stroke-width="2.3" stroke-linejoin="round"/>
-<text x="1260.5" y="216.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >vep</text>
-<text x="1260.5" y="226.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >cache</text>
+<g id="process-multiqc">
+<rect x="1079" y="686" width="90" height="64" rx="9" fill="#e5ebef" stroke="#111" stroke-width="2.8"/>
+<text x="1124.0" y="718.0" font-family="Arial, Helvetica, sans-serif" font-size="8.9" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >MULTIQC</text>
 </g>
-<g><path d="M 1295 199 H 1317 L 1326 208 V 241 H 1295 Z" fill="#fff" stroke="#111111" stroke-width="2.8" stroke-linejoin="round"/><path d="M 1317 199 V 208 H 1326" fill="#fff" stroke="#111111" stroke-width="2.3" stroke-linejoin="round"/>
-<text x="1310.5" y="216.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >vcf</text>
-<text x="1310.5" y="226.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >clinvar</text>
 </g>
-<g><path d="M 1364 263 H 1386 L 1395 272 V 305 H 1364 Z" fill="#fff" stroke="#7ed24e" stroke-width="2.8" stroke-linejoin="round"/><path d="M 1386 263 V 272 H 1395" fill="#fff" stroke="#7ed24e" stroke-width="2.3" stroke-linejoin="round"/>
-<text x="1379.5" y="285.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >vcf</text>
+<g id="files">
+<g><path d="M118 68 H138 L146 76 V107 H118 Z M138 68 V76 H146" fill="#ffffff" stroke="#111111" stroke-width="2.7" stroke-linejoin="miter"/>
+<text x="132.0" y="87.5" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >fastq</text>
 </g>
-</g><g id="quality-control">
-<rect x="330" y="710" width="97" height="69" rx="11" fill="#ffffff" stroke="#111111" stroke-width="2.8"/>
-<text x="378.5" y="744.5" font-family="Arial, Liberation Sans, sans-serif" font-size="10.2" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >UBAM_QC</text>
-<rect x="569" y="710" width="97" height="69" rx="11" fill="#ffffff" stroke="#111111" stroke-width="2.8"/>
-<text x="617.5" y="744.5" font-family="Arial, Liberation Sans, sans-serif" font-size="10.2" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >ALIGN_QC</text>
-<rect x="1108" y="710" width="97" height="69" rx="11" fill="#ffffff" stroke="#111111" stroke-width="2.8"/>
-<text x="1156.5" y="744.5" font-family="Arial, Liberation Sans, sans-serif" font-size="10.2" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >VCF_QC</text>
-<rect x="1253" y="710" width="97" height="69" rx="11" fill="#ffffff" stroke="#111111" stroke-width="2.8"/>
-<text x="1301.5" y="744.5" font-family="Arial, Liberation Sans, sans-serif" font-size="10.2" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >MULTIQC</text>
-<g><path d="M 286 723 H 308 L 317 732 V 765 H 286 Z" fill="#fff" stroke="#111111" stroke-width="2.8" stroke-linejoin="round"/><path d="M 308 723 V 732 H 317" fill="#fff" stroke="#111111" stroke-width="2.3" stroke-linejoin="round"/>
-<text x="301.5" y="745.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >ubam</text>
+<g><path d="M118 121 H138 L146 129 V160 H118 Z M138 121 V129 H146" fill="#ffffff" stroke="#111111" stroke-width="2.7" stroke-linejoin="miter"/>
+<text x="132.0" y="140.5" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >gbz</text>
 </g>
-<g><path d="M 1380 723 H 1402 L 1411 732 V 765 H 1380 Z" fill="#fff" stroke="#777777" stroke-width="2.8" stroke-linejoin="round"/><path d="M 1402 723 V 732 H 1411" fill="#fff" stroke="#777777" stroke-width="2.3" stroke-linejoin="round"/>
-<text x="1395.5" y="740.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >html</text>
-<text x="1395.5" y="750.0" font-family="Arial, Liberation Sans, sans-serif" font-size="7.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111111" >qc</text>
+<g><path d="M259 68 H279 L287 76 V107 H259 Z M279 68 V76 H287" fill="#ffffff" stroke="#111111" stroke-width="2.7" stroke-linejoin="miter"/>
+<text x="273.0" y="87.5" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >pg</text>
+</g>
+<g><path d="M391 40 H411 L419 48 V79 H391 Z M411 40 V48 H419" fill="#ffffff" stroke="#d96579" stroke-width="2.7" stroke-linejoin="miter"/>
+<text x="405.0" y="55.25" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >gfa</text>
+<text x="405.0" y="63.75" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >aug</text>
+</g>
+<g><path d="M528 68 H548 L556 76 V107 H528 Z M548 68 V76 H556" fill="#ffffff" stroke="#111111" stroke-width="2.7" stroke-linejoin="miter"/>
+<text x="542.0" y="83.25" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >fasta</text>
+<text x="542.0" y="91.75" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >ref</text>
+</g>
+<g><path d="M1071 120 H1091 L1099 128 V159 H1071 Z M1091 120 V128 H1099" fill="#ffffff" stroke="#111111" stroke-width="2.7" stroke-linejoin="miter"/>
+<text x="1085.0" y="135.25" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >vep</text>
+<text x="1085.0" y="143.75" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >cache</text>
+</g>
+<g><path d="M1117 120 H1137 L1145 128 V159 H1117 Z M1137 120 V128 H1145" fill="#ffffff" stroke="#111111" stroke-width="2.7" stroke-linejoin="miter"/>
+<text x="1131.0" y="135.25" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >vcf</text>
+<text x="1131.0" y="143.75" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >clinvar</text>
+</g>
+<g><path d="M1182 179 H1202 L1210 187 V218 H1182 Z M1202 179 V187 H1210" fill="#ffffff" stroke="#86d752" stroke-width="2.7" stroke-linejoin="miter"/>
+<text x="1196.0" y="198.5" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >vcf</text>
+</g>
+<g><path d="M526 198 H546 L554 206 V237 H526 Z M546 198 V206 H554" fill="#ffffff" stroke="#777777" stroke-width="2.7" stroke-linejoin="miter"/>
+<text x="540.0" y="217.5" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >json</text>
+</g>
+<g><path d="M644 315 H664 L672 323 V354 H644 Z M664 315 V323 H672" fill="#ffffff" stroke="#86d752" stroke-width="2.7" stroke-linejoin="miter"/>
+<text x="658.0" y="334.5" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >vcf</text>
+</g>
+<g><path d="M346 379 H366 L374 387 V418 H346 Z M366 379 V387 H374" fill="#ffffff" stroke="#111111" stroke-width="2.7" stroke-linejoin="miter"/>
+<text x="360.0" y="394.25" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >bed</text>
+<text x="360.0" y="402.75" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >trgt</text>
+</g>
+<g><path d="M526 407 H546 L554 415 V446 H526 Z M546 407 V415 H554" fill="#ffffff" stroke="#ff8025" stroke-width="2.7" stroke-linejoin="miter"/>
+<text x="540.0" y="422.25" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >bam</text>
+<text x="540.0" y="430.75" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >span</text>
+</g>
+<g><path d="M118 469 H138 L146 477 V508 H118 Z M138 469 V477 H146" fill="#ffffff" stroke="#111111" stroke-width="2.7" stroke-linejoin="miter"/>
+<text x="132.0" y="488.5" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >ubam</text>
+</g>
+<g><path d="M118 523 H138 L146 531 V562 H118 Z M138 523 V531 H146" fill="#ffffff" stroke="#111111" stroke-width="2.7" stroke-linejoin="miter"/>
+<text x="132.0" y="538.25" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >fasta</text>
+<text x="132.0" y="546.75" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >ref</text>
+</g>
+<g><path d="M265 551 H285 L293 559 V590 H265 Z M285 551 V559 H293" fill="#ffffff" stroke="#fa343b" stroke-width="2.7" stroke-linejoin="miter"/>
+<text x="279.0" y="570.5" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >bam</text>
+</g>
+<g><path d="M745 379 H765 L773 387 V418 H745 Z M765 379 V387 H773" fill="#ffffff" stroke="#111111" stroke-width="2.7" stroke-linejoin="miter"/>
+<text x="759.0" y="394.25" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >fasta</text>
+<text x="759.0" y="402.75" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >te</text>
+</g>
+<g><path d="M779 467 H799 L807 475 V506 H779 Z M799 467 V475 H807" fill="#ffffff" stroke="#fdb94d" stroke-width="2.7" stroke-linejoin="miter"/>
+<text x="793.0" y="486.5" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >hbam</text>
+</g>
+<g><path d="M118 698 H138 L146 706 V737 H118 Z M138 698 V706 H146" fill="#ffffff" stroke="#111111" stroke-width="2.7" stroke-linejoin="miter"/>
+<text x="132.0" y="717.5" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >ubam</text>
+</g>
+<g><path d="M1197 698 H1217 L1225 706 V737 H1197 Z M1217 698 V706 H1225" fill="#ffffff" stroke="#777777" stroke-width="2.7" stroke-linejoin="miter"/>
+<text x="1211.0" y="713.25" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >html</text>
+<text x="1211.0" y="721.75" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111" >qc</text>
 </g>
 </g>
 <g id="legend">
-<circle cx="1119" cy="405.0" r="12.4" fill="#ff343a"/>
-<text x="1139" y="405.0" font-family="Arial, Liberation Sans, sans-serif" font-size="9.3" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#111111" >Aligned .bam (+ .bai)</text>
-<circle cx="1119" cy="438.6" r="12.4" fill="#ff7b13"/>
-<text x="1139" y="438.6" font-family="Arial, Liberation Sans, sans-serif" font-size="9.3" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#111111" >Spanning .bam</text>
-<circle cx="1119" cy="472.2" r="12.4" fill="#ffb74b"/>
-<text x="1139" y="472.2" font-family="Arial, Liberation Sans, sans-serif" font-size="9.3" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#111111" >Haplotagged .bam (+ .bai)</text>
-<circle cx="1119" cy="505.8" r="12.4" fill="#0099af"/>
-<text x="1139" y="505.8" font-family="Arial, Liberation Sans, sans-serif" font-size="9.3" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#111111" >.vcf (+ .tbi)</text>
-<circle cx="1119" cy="539.4" r="12.4" fill="#50d28b"/>
-<text x="1139" y="539.4" font-family="Arial, Liberation Sans, sans-serif" font-size="9.3" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#111111" >Phased .vcf (+ .tbi)</text>
-<circle cx="1119" cy="573.0" r="12.4" fill="#7ed24e"/>
-<text x="1139" y="573.0" font-family="Arial, Liberation Sans, sans-serif" font-size="9.3" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#111111" >Annotated and phased .vcf</text>
-<circle cx="1301" cy="405.0" r="12.4" fill="#f58ec2"/>
-<text x="1321" y="405.0" font-family="Arial, Liberation Sans, sans-serif" font-size="9.3" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#111111" >Aligned .gam (+ .gai)</text>
-<circle cx="1301" cy="438.6" r="12.4" fill="#f45bdf"/>
-<text x="1321" y="438.6" font-family="Arial, Liberation Sans, sans-serif" font-size="9.3" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#111111" >Augmented .gam + .pg</text>
-<circle cx="1301" cy="472.2" r="12.4" fill="#f45bdf"/>
-<text x="1321" y="472.2" font-family="Arial, Liberation Sans, sans-serif" font-size="9.3" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#111111" >Augmented .gfa</text>
-<circle cx="1301" cy="505.8" r="12.4" fill="#8c72f3"/>
-<text x="1321" y="505.8" font-family="Arial, Liberation Sans, sans-serif" font-size="9.3" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#111111" >.pack</text>
-<circle cx="1301" cy="539.4" r="12.4" fill="#777777"/>
-<text x="1321" y="539.4" font-family="Arial, Liberation Sans, sans-serif" font-size="9.3" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#111111" >.txt, .json or .html</text>
+<circle cx="955" cy="403.0" r="11.5" fill="#fa343b"/>
+<text x="974" y="403.0" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#111" >Aligned .bam (+ .bai)</text>
+<circle cx="955" cy="434.3" r="11.5" fill="#ff8025"/>
+<text x="974" y="434.3" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#111" >Spanning .bam</text>
+<circle cx="955" cy="465.6" r="11.5" fill="#fdb94d"/>
+<text x="974" y="465.6" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#111" >Haplotagged .bam (+ .bai)</text>
+<circle cx="955" cy="496.9" r="11.5" fill="#0796a9"/>
+<text x="974" y="496.9" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#111" >.vcf (+ .tbi)</text>
+<circle cx="955" cy="528.2" r="11.5" fill="#50d38a"/>
+<text x="974" y="528.2" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#111" >Phased .vcf (+ .tbi)</text>
+<circle cx="955" cy="559.5" r="11.5" fill="#86d752"/>
+<text x="974" y="559.5" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#111" >Annotated .vcf</text>
+<circle cx="1124" cy="403.0" r="11.5" fill="#fc8bbd"/>
+<text x="1143" y="403.0" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#111" >Aligned .gam (+ .gai)</text>
+<circle cx="1124" cy="434.3" r="11.5" fill="#f65bd7"/>
+<text x="1143" y="434.3" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#111" >Augmented .gam + .pg</text>
+<circle cx="1124" cy="465.6" r="11.5" fill="#f65bd7"/>
+<text x="1143" y="465.6" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#111" >Augmented .gfa</text>
+<circle cx="1124" cy="496.9" r="11.5" fill="#8c70f2"/>
+<text x="1143" y="496.9" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#111" >.pack</text>
+<circle cx="1124" cy="528.2" r="11.5" fill="#777777"/>
+<text x="1143" y="528.2" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" text-anchor="start" dominant-baseline="central" fill="#111" >.txt, .json or .html</text>
 </g></svg>
