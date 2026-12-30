@@ -145,7 +145,7 @@ unset BENCHMARK_DATA
 nextflow run mario-alaber/pacbio-hifi-pipeline -r main -profile benchmark_pangenome
 ```
 
-Run the benchmarks sequentially when using the same node. The profiles are alternatives and should not be combined. Optional annotation and specialised linear callers are disabled to avoid additional data dependencies.
+The pangenome benchmark profile supplies all graph index paths explicitly, so no additional arguments are required. Run the benchmarks sequentially when using the same node. The profiles are alternatives and should not be combined. Optional annotation and specialised linear callers are disabled to avoid additional data dependencies.
 
 ### 6. Inspect results
 
@@ -223,27 +223,27 @@ To include DeepVariant, add `--dv true -with-docker`. To enable QC, supply `--qc
 
 ### Pangenome workflow
 
+Create a parameter file containing the graph, its three long-read indexes and the reference FASTA:
+
 ```bash
-nextflow run mario-alaber/pacbio-hifi-pipeline \
-    --linear false \
-    --fastq data/sample.fastq.gz \
-    --fasta data/reference.fasta \
-    --ref data/graph.gbz \
-    --pg data/graph.pg \
-    --ref_path 'GRCh38'
+cat > pangenome.yml <<'EOF'
+linear: false
+fastq: data/sample.fastq.gz
+fasta: data/reference.fasta
+ref: data/graph.gbz
+pg: data/graph.pg
+dist: data/graph.dist
+min: data/graph.longread.withzip.min
+zipcodes: data/graph.longread.zipcodes
+ref_path: GRCh38
+EOF
+
+nextflow run mario-alaber/pacbio-hifi-pipeline -params-file pangenome.yml
 ```
 
-The FASTA and its index must match the selected graph reference. `--ref_path` identifies the reference path or reference sample used by VG; replace `GRCh38` with the appropriate value for the graph.
+The FASTA and its index must match the selected graph reference. `ref_path` identifies the reference path or reference sample used by VG; replace `GRCh38` with the appropriate value for the graph.
 
-Giraffe requires long-read indexes compatible with the GBZ. By default, the pipeline looks for the following files beside `graph.gbz`:
-
-```text
-graph.dist
-graph.longread.withzip.min
-graph.longread.zipcodes
-```
-
-Use `--dist`, `--min` and `--zipcodes` to provide different filenames. The PackedGraph must preserve compatible graph topology and node identifiers for augmentation.
+The distance, minimizer and zipcodes indexes must all be supplied explicitly and must be compatible with the GBZ. Their filenames are not inferred. The PackedGraph must preserve compatible graph topology and node identifiers for augmentation.
 
 ### Custom parameters and resources
 
@@ -256,11 +256,11 @@ nextflow run mario-alaber/pacbio-hifi-pipeline \
     -o results -w work
 ```
 
-Create `analysis.yml` with your own input filenames and enabled analyses, and `resources.config` with your resource overrides. See the [example parameter files](examples/) and [resource configuration](examples/resources.config). Add `-resume` to reuse eligible cached tasks. Use `-r` with a release tag or commit ID to select a fixed pipeline revision.
+Create `analysis.yml` with your own input filenames and enabled analyses, and `resources.config` with your resource overrides. Add `-resume` to reuse eligible cached tasks. Use `-r` with a release tag or commit ID to select a fixed pipeline revision.
 
 ## Parameters
 
-Defaults are defined in [`conf/params.config`](conf/params.config). File and directory parameters are unset (`null`) unless provided by the user or a benchmark profile. Boolean options accept `true` and `false`.
+Defaults are defined in [`conf/params.config`](conf/params.config). File and directory parameters are unset (`null`) unless provided by the user or a benchmark profile. Use YAML boolean values (`true` and `false`) in a parameter file, or booleans in a Nextflow configuration file, to avoid ambiguity when passing boolean values on the command line.
 
 ### General inputs
 
@@ -296,9 +296,9 @@ Defaults are defined in [`conf/params.config`](conf/params.config). File and dir
 | `--ref` | `null` | GBZ graph |
 | `--pg` | `null` | Compatible PackedGraph |
 | `--ref_path` | `null` | Reference path or reference sample name |
-| `--dist` | `null` (inferred) | Distance index |
-| `--min` | `null` (inferred) | Long-read minimizer index |
-| `--zipcodes` | `null` (inferred) | Long-read zipcodes index |
+| `--dist` | `null` | Distance index (required in pangenome mode) |
+| `--min` | `null` | Long-read minimizer index (required in pangenome mode) |
+| `--zipcodes` | `null` | Long-read zipcodes index (required in pangenome mode) |
 
 ### Variant annotation
 
@@ -323,7 +323,7 @@ VEP runs offline with human GRCh38 settings by default. Supply an assembly-compa
 | QC | `--bed_reg` |
 | VEP | Variant calls, `--vep_cache`, `--clinvar` and the corresponding index |
 
-Required files and module dependencies are checked before execution where possible. File existence checks cannot guarantee assembly, graph or biological compatibility.
+The workflow checks the dependencies between TRGT and TRANNOTATE, the linear variant callers and HiPhase, and HiPhase and sTELLeR. Input files are handled by Nextflow. Users must ensure assembly, graph and biological compatibility.
 
 ## Configuration
 

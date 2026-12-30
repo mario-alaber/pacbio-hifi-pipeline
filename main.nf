@@ -11,70 +11,19 @@ include { CALL      } from './modules/call/main.nf'
 include { LINEAR_VC } from './subworkflows/linear_vc.nf'
 include { QC        } from './subworkflows/qc.nf'
 
-// Validate booleans explicitly (including CLI strings such as "false").
-def booleanParam(value, name) {
-    def text = value == null ? '' : value.toString().toLowerCase()
-    if (!(text in ['true', 'false']))
-        error "--${name} must be true or false."
-    return text == 'true'
-}
-
-// Fail before launching tasks if a required resource is missing.
-def requiredFile(value, name) {
-    if (!value)
-        error "Missing required input: --${name}"
-    return file(value, checkIfExists: true)
-}
-
 workflow {
     main:
 
-    def linear     = booleanParam(params.linear, 'linear')
-    def trgt       = booleanParam(params.trgt, 'trgt')
-    def dv         = booleanParam(params.dv, 'dv')
-    def pbsv       = booleanParam(params.pbsv, 'pbsv')
-    def hiphase    = booleanParam(params.hiphase, 'hiphase')
-    def steller    = booleanParam(params.steller, 'steller')
-    def paraphase  = booleanParam(params.paraphase, 'paraphase')
-    def trannotate = booleanParam(params.trannotate, 'trannotate')
-    def qc         = booleanParam(params.qc, 'qc')
-    def vep        = booleanParam(params.vep, 'vep')
-    def callers    = trgt || dv || pbsv
-
-    // Validate the selected analysis and only its required files.
-    if (linear) {
-        if (!params.bam && !params.datadir)
-            error 'Linear mode requires --bam or --datadir.'
-        if (trannotate && !trgt)
-            error 'TRANNOTATE requires --trgt true.'
-        if (hiphase && !callers)
-            error 'HIPHASE requires at least one of TRGT, DeepVariant or PBSV.'
-        if (steller && !hiphase)
-            error 'STELLER requires --hiphase true.'
-        if (dv && !workflow.containerEngine)
-            error 'DeepVariant requires an enabled container engine (e.g. -with-docker).'
-        if (vep && !callers && !paraphase)
-            error 'VEP requires a variant caller in linear mode.'
-        if (trgt)
-            requiredFile(params.bed_trgt, 'bed_trgt')
-        if (trannotate)
-            requiredFile(params.strchive, 'strchive')
-        if (steller) {
-            requiredFile(params.te, 'te')
-            file("${projectDir}/tools/sTELLeR/steller/steller.py", checkIfExists: true)
-        }
-        if (qc)
-            requiredFile(params.bed_reg, 'bed_reg')
-    } else {
-        if (!params.fastq && !params.datadir)
-            error 'Pangenome mode requires --fastq or --datadir.'
-        if (qc || trannotate || hiphase || steller || paraphase || dv || trgt)
-            error 'QC, TRANNOTATE, HIPHASE, STELLER, PARAPHASE, DeepVariant and TRGT are only available in linear mode.'
-        if (!params.ref_path)
-            error 'Pangenome mode requires --ref_path.'
+    if (params.linear) {
+        if (params.trannotate && !params.trgt)
+            error 'TRANNOTATE requires TRGT.'
+        if (params.hiphase && !(params.trgt || params.dv || params.pbsv))
+            error 'HIPHASE requires a variant caller.'
+        if (params.steller && !params.hiphase)
+            error 'STELLER requires HIPHASE.'
     }
 
-    def fasta = requiredFile(params.fasta, 'fasta')
+    def fasta = file(params.fasta, checkIfExists: true)
     def fai   = file("${fasta}.fai", checkIfExists: true)
     ch_fasta  = channel.value(tuple(fasta, fai))
 
@@ -89,12 +38,8 @@ workflow {
     ch_qc         = channel.empty()
     ch_graph      = channel.empty()
 
-    def vep_cache = vep ? requiredFile(params.vep_cache, 'vep_cache') : null
-    def clinvar = vep ? requiredFile(params.clinvar, 'clinvar') : null
-    def clinvar_tbi = vep ? file("${clinvar}.tbi", checkIfExists: true) : null
-
     // LINEAR WORKFLOW
-    if (linear) {
+    if (params.linear) {
         ch_read = channel.fromPath(params.bam ?: "${params.datadir}/*.bam", checkIfExists: true)
             .map { bam ->
                 def meta = [
@@ -113,7 +58,7 @@ workflow {
         ch_trannotate = LINEAR_VC.out.trannotate
 
         // Group the VCFs only when joint phasing requires it.
-        if (hiphase) {
+        if (params.hiphase) {
             ch_hiphase = ch_align.join(ch_raw_vcfs.groupTuple())
             HIPHASE(ch_hiphase, ch_fasta)
             ch_hbam = HIPHASE.out.align
@@ -124,7 +69,7 @@ workflow {
                 }
             }
 
-            if (steller) {
+            if (params.steller) {
                 ch_te = channel.value(file(params.te, checkIfExists: true))
                 STELLER(ch_hbam, ch_fasta, ch_te)
                 ch_all_vcfs = ch_all_vcfs.mix(STELLER.out.vari)
@@ -133,7 +78,7 @@ workflow {
             ch_all_vcfs = ch_raw_vcfs
         }
 
-        if (paraphase) {
+        if (params.paraphase) {
             PARAPHASE(ch_align, ch_fasta)
             ch_all_vcfs = ch_all_vcfs.mix(
                 PARAPHASE.out.vari.flatMap { meta, vcfs, tbis ->
@@ -145,7 +90,7 @@ workflow {
             ch_paraphase = PARAPHASE.out.align.mix(PARAPHASE.out.json)
         }
 
-        if (qc) {
+        if (params.qc) {
             ch_vcfs_qc = ch_all_vcfs.map { meta, vcf, _tbi -> tuple(meta, vcf) }
             QC(ch_read, ch_align, ch_vcfs_qc)
             ch_qc = QC.out.multiqcReport.mix(QC.out.multiqcData)
@@ -153,14 +98,14 @@ workflow {
 
     // PANGENOME WORKFLOW
     } else {
-        // Stage graph indexes as inputs instead of passing host paths via ext.args.
-        def gbz = requiredFile(params.ref, 'ref')
-        def prefix = gbz.toString().replaceFirst(/\.gbz$/, '')
-        def dist = file(params.dist ?: "${prefix}.dist", checkIfExists: true)
-        def min = file(params.min ?: "${prefix}.longread.withzip.min", checkIfExists: true)
-        def zipcodes = file(params.zipcodes ?: "${prefix}.longread.zipcodes", checkIfExists: true)
-        ch_gbz = channel.value(tuple(gbz, dist, min, zipcodes))
-        ch_pg = channel.value(requiredFile(params.pg, 'pg'))
+        ch_gbz = channel.value(tuple(
+            file(params.ref),
+            file(params.dist),
+            file(params.min),
+            file(params.zipcodes)
+        ))
+
+        ch_pg = channel.value(file(params.pg))
 
         ch_read = channel.fromPath(params.fastq ?: "${params.datadir}/*.{fastq,fq,fastq.gz,fq.gz}", checkIfExists: true)
             .map { fastq -> tuple([id: fastq.name.replaceFirst(/\.(fastq|fq)(\.gz)?$/, '')], fastq) }
@@ -174,7 +119,11 @@ workflow {
         ch_all_vcfs = CALL.out
     }
 
-    if (vep) {
+    if (params.vep) {
+        def vep_cache = file(params.vep_cache, checkIfExists: true)
+        def clinvar = file(params.clinvar, checkIfExists: true)
+        def clinvar_tbi = file("${clinvar}.tbi", checkIfExists: true)
+
         VEP(
             ch_all_vcfs.map { meta, vcf, _tbi -> tuple(meta, vcf) },
             channel.value(vep_cache),
