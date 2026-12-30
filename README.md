@@ -131,8 +131,6 @@ Choose one of these three commands. The data are stored automatically in `data/`
 If you prepared the linear data, check Docker access and run:
 
 ```bash
-unset BENCHMARK_DATA
-docker info
 nextflow run mario-alaber/pacbio-hifi-pipeline -r main -profile benchmark_linear
 ```
 
@@ -141,7 +139,6 @@ nextflow run mario-alaber/pacbio-hifi-pipeline -r main -profile benchmark_linear
 If you prepared the pangenome data, run:
 
 ```bash
-unset BENCHMARK_DATA
 nextflow run mario-alaber/pacbio-hifi-pipeline -r main -profile benchmark_pangenome
 ```
 
