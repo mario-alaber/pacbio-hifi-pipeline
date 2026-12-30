@@ -5,122 +5,373 @@
 ![References](https://img.shields.io/badge/Reference-Linear%20%7C%20Pangenome-596579)
 ![Status](https://img.shields.io/badge/Status-In%20development-E6A23C)
 
-A modular Nextflow pipeline for long-read sequencing data analysis, specifically designed for PacBio HiFi reads, supporting both linear and pangenome graph-based references.
+A modular Nextflow pipeline for analysing PacBio HiFi sequencing data against linear and pangenomic references. It integrates complementary methods for variant detection, haplotype phasing, annotation and quality control.
 
-The pipeline integrates complementary variant callers for the detection and characterisation of small variants, structural variants, tandem repeats and complex genomic loci, with optional haplotype phasing and quality control in the linear workflow, and functional annotation with VEP and ClinVar in both workflows.
-
-The two analysis modes can be run independently and are selected through a single configuration parameter (`--linear`). Variant calls are preserved as tool-specific VCF files rather than merged into a consensus callset, retaining the specialised information provided by each caller.
+The two workflows are selected using `--linear` and are executed independently. Each caller retains its own VCF output rather than contributing to a merged consensus callset.
 
 ![Pipeline workflow](./assets/workflow.svg)
 
+## Workflows
+
+| Analysis | Linear reference | Pangenome |
+| --- | --- | --- |
+| Alignment | PBMM2 | VG Giraffe |
+| Small variants | DeepVariant | VG Call |
+| Structural variants | PBSV | VG Call |
+| Tandem repeats | TRGT | — |
+| Mobile-element insertions | sTELLeR | — |
+| Highly homologous loci | Paraphase | — |
+| Haplotype phasing | HiPhase | — |
+| Repeat-locus annotation | TRANNOTATE (STRchive) | — |
+| Functional and clinical annotation | VEP + ClinVar | VEP + ClinVar |
+| Quality control | Samtools, Mosdepth, Bcftools and MultiQC | — |
+
+The pangenome workflow uses VG Giraffe, Augment, Pack and Call to align reads, incorporate supported sequence variation into the graph and genotype variants. Annotation is optional and requires compatible reference coordinates.
+
 ## Installation
 
+### Requirements
+
+- Linux, [Nextflow](https://www.nextflow.io/) >= 26.04.6 and a compatible Java runtime (Java 17 or newer).
+- [Conda](https://docs.conda.io/) or Miniforge, available on `PATH`.
+- Docker, or another supported container engine, when DeepVariant is enabled.
+- Git and Bash, with internet access for the initial download of the pipeline and software dependencies.
+- Sufficient CPU, RAM and disk space for the dataset and selected analyses.
+
+Nextflow creates the Conda environments specified by each module. DeepVariant uses a container instead. The benchmark preparation script has its own environment, independent of the pipeline environments.
+
+### Running from GitHub
+
+The pipeline can be downloaded and executed without cloning the repository:
+
+```bash
+nextflow pull mario-alaber/pacbio-hifi-pipeline
+```
+
+Run commands from a writable analysis directory. Input data, work files and results can be stored separately from the source code. Repeat `nextflow pull` to update the cached pipeline.
+
 ### Cloning the repository
+
+For development or local changes:
 
 ```bash
 git clone --recurse-submodules https://github.com/mario-alaber/pacbio-hifi-pipeline.git
 cd pacbio-hifi-pipeline
 ```
 
-For an existing clone, retrieve the sTELLeR dependency with:
+For an existing checkout, initialise the sTELLeR submodule with:
 
 ```bash
 git submodule update --init --recursive
 ```
 
-Conda integration is enabled in [`nextflow.config`](nextflow.config). The pipeline creates the individual environments from the module definitions as needed.
+The sTELLeR source is required only when that analysis is enabled. For remote runs, submodule retrieval is configured in [`nextflow.config`](nextflow.config).
 
-### Data
+## Benchmark: step-by-step guide
 
-Download the setup files:
+The benchmark profiles use HG002 PacBio HiFi whole-genome reads, GRCh38 and, for the pangenome workflow, the HPRC v1.1 minigraph-cactus graph. GIAB v5.0q truth sets and confidence regions are prepared for subsequent evaluation.
+
+The following commands can be copied directly into a Bash terminal. No repository clone or manual editing of file paths is required. Run all steps from the same directory.
+
+### 1. Check requirements
+
+| Profile | Enabled analyses | CPUs | Configured RAM | Suggested node RAM |
+| --- | --- | ---: | ---: | ---: |
+| `benchmark_linear` | PBMM2, TRGT, DeepVariant, PBSV, HiPhase and QC | 16 | 60 GB | At least 64 GB |
+| `benchmark_pangenome` | Giraffe, Augment, Pack and Call | 16 | 240 GB | At least 256 GB |
+
+These are local-executor resource budgets, not experimentally established minimum requirements. Graph preparation also requires substantial memory. Make sure that the filesystem used below has enough free space for whole-genome reads, graph indexes, intermediate files and results. The linear profile enables Docker automatically; Docker must be installed and accessible to your user.
+
+If Nextflow is not already installed, install it in a dedicated Conda environment:
 
 ```bash
-wget https://raw.githubusercontent.com/mario-alaber/pacbio-hifi-pipeline/main/benchmark_environment.yml
-
-wget https://raw.githubusercontent.com/mario-alaber/pacbio-hifi-pipeline/main/download_benchmark.sh
+conda create -y -n nextflow -c conda-forge -c bioconda 'nextflow>=26.04.6'
+conda activate nextflow
 ```
 
-Create the enviroment and download the data files:
+### 2. Set up the benchmark directory
+
+From a writable directory on a filesystem with sufficient free space:
 
 ```bash
+mkdir -p pacbio-benchmark
+cd pacbio-benchmark
+wget -O benchmark_environment.yml https://raw.githubusercontent.com/mario-alaber/pacbio-hifi-pipeline/main/benchmark_environment.yml
+wget -O download_benchmark.sh https://raw.githubusercontent.com/mario-alaber/pacbio-hifi-pipeline/main/download_benchmark.sh
 conda env create -f benchmark_environment.yml
-conda activate benchmark_data
-
-bash download_benchmark.sh both
-
-conda deactivate
+nextflow pull mario-alaber/pacbio-hifi-pipeline -r main
 ```
 
-Replace `both` with `linear` or `pangenome` to prepare only the corresponding workflow. The script uses `data/` relative to the current directory.
+The Conda environment is named `benchmark_data` and includes the tools needed to prepare the data. The pipeline creates its own module-specific environments separately. If `benchmark_data` already exists, use `conda env update -n benchmark_data -f benchmark_environment.yml` instead of creating it again.
 
-## Usage
+### 3. Download and prepare the data
 
-Once the required data have been downloaded and prepared, run the pipeline using the corresponding benchmarking profile:
+To prepare both workflows:
 
 ```bash
-nextflow pull mario-alaber/pacbio-hifi-pipeline
-
-# Linear workflow
-nextflow run mario-alaber/pacbio-hifi-pipeline -profile benchmark_linear
-
-# Pangenome workflow
-nextflow run mario-alaber/pacbio-hifi-pipeline -profile benchmark_pangenome
+conda run --no-capture-output -n benchmark_data env THREADS=16 bash download_benchmark.sh both
 ```
 
-Both workflows can be executed independently. Add the `-resume` option to resume a previous execution and reuse cached results.
+Alternatively, prepare only the linear workflow:
+
+```bash
+conda run --no-capture-output -n benchmark_data env THREADS=16 bash download_benchmark.sh linear
+```
+
+Or only the pangenome workflow:
+
+```bash
+conda run --no-capture-output -n benchmark_data env THREADS=16 bash download_benchmark.sh pangenome
+```
+
+Choose one of these three commands. The data are stored automatically in `data/`. The script downloads the reference, reads and truth sets, and prepares the relevant BED files, FASTQ and graph indexes for the chosen workflow. For a fresh pangenome run, leave graph preparation enabled (the default).
+
+### 4. Run the linear benchmark
+
+If you prepared the linear data, check Docker access and run:
+
+```bash
+unset BENCHMARK_DATA
+docker info
+nextflow run mario-alaber/pacbio-hifi-pipeline -r main -profile benchmark_linear
+```
+
+### 5. Run the pangenome benchmark
+
+If you prepared the pangenome data, run:
+
+```bash
+unset BENCHMARK_DATA
+nextflow run mario-alaber/pacbio-hifi-pipeline -r main -profile benchmark_pangenome
+```
+
+Run the benchmarks sequentially when using the same node. The profiles are alternatives and should not be combined. Optional annotation and specialised linear callers are disabled to avoid additional data dependencies.
+
+### 6. Inspect results
+
+If both workflows were prepared and executed, the benchmark directory will contain:
+
+```text
+pacbio-benchmark/
+├── benchmark_environment.yml
+├── download_benchmark.sh
+├── data/
+│   ├── wgs/
+│   └── pangenome/
+├── results/
+│   ├── linear/
+│   └── pangenome/
+├── work/
+│   ├── linear/
+│   └── pangenome/
+├── report_wgs_linear.html
+├── trace_wgs_linear.tsv
+├── report_benchmark_pangenome.html
+└── trace_benchmark_pangenome.tsv
+```
+
+To resume either run, use the corresponding command below from the same directory:
+
+```bash
+nextflow run mario-alaber/pacbio-hifi-pipeline -r main -profile benchmark_linear -resume
+```
+
+```bash
+nextflow run mario-alaber/pacbio-hifi-pipeline -r main -profile benchmark_pangenome -resume
+```
+
+The benchmark profiles run variant calling and collect execution statistics. Comparison against truth sets and calculation of accuracy metrics are separate steps. The prepared TRGT benchmark regions are provisional, and phase information must be checked before phasing evaluation.
+
+### Optional: store benchmark data separately
+
+By default, the benchmark profiles read from `data/` in the launch directory. If you prefer a different directory, use the second argument of `download_benchmark.sh` and set `BENCHMARK_DATA` to the same location when running Nextflow. For example, from `pacbio-benchmark/`, the following commands prepare and run the linear benchmark in a different data directory instead of the default one:
+
+```bash
+conda run --no-capture-output -n benchmark_data env THREADS=16 bash download_benchmark.sh linear "$PWD/benchmark-data"
+BENCHMARK_DATA="$PWD/benchmark-data" nextflow run mario-alaber/pacbio-hifi-pipeline -r main -profile benchmark_linear -o results/linear -w work/linear
+```
+
+This is an alternative to the default setup, not an additional required download. `BENCHMARK_DATA` must point to the directory containing `wgs/` and/or `pangenome/`. To store data on a different disk, start the guide from a writable directory on that disk or supply its actual location as the second argument.
+
+## Usage with your own data
+
+The following examples use ordinary relative filenames. Unlike the benchmark guide, they require you to supply your own input files in `data/` (or change the filenames to match existing inputs).
+
+### Linear workflow
+
+The default workflow runs PBMM2 and PBSV. Other analyses are opt-in. Provide a PacBio HiFi uBAM and the reference FASTA with its adjacent `.fai` index.
+
+```bash
+nextflow run mario-alaber/pacbio-hifi-pipeline \
+    --bam data/sample.bam \
+    --fasta data/GRCh38.fasta \
+    -o results -w work
+```
+
+For example, to enable tandem repeat calling, phasing and STRchive annotation as well:
+
+```bash
+nextflow run mario-alaber/pacbio-hifi-pipeline \
+    --bam data/sample.bam \
+    --fasta data/GRCh38.fasta \
+    --trgt true --bed_trgt data/repeats.bed \
+    --hiphase true \
+    --trannotate true --strchive data/strchive.bed
+```
+
+To include DeepVariant, add `--dv true -with-docker`. To enable QC, supply `--qc true --bed_reg data/regions.bed`.
+
+### Pangenome workflow
+
+```bash
+nextflow run mario-alaber/pacbio-hifi-pipeline \
+    --linear false \
+    --fastq data/sample.fastq.gz \
+    --fasta data/reference.fasta \
+    --ref data/graph.gbz \
+    --pg data/graph.pg \
+    --ref_path 'GRCh38'
+```
+
+The FASTA and its index must match the selected graph reference. `--ref_path` identifies the reference path or reference sample used by VG; replace `GRCh38` with the appropriate value for the graph.
+
+Giraffe requires long-read indexes compatible with the GBZ. By default, the pipeline looks for the following files beside `graph.gbz`:
+
+```text
+graph.dist
+graph.longread.withzip.min
+graph.longread.zipcodes
+```
+
+Use `--dist`, `--min` and `--zipcodes` to provide different filenames. The PackedGraph must preserve compatible graph topology and node identifiers for augmentation.
+
+### Custom parameters and resources
+
+No profile is required for regular analyses. For repeated runs, store analysis parameters in a YAML file and computational settings in a separate Nextflow config:
+
+```bash
+nextflow run mario-alaber/pacbio-hifi-pipeline \
+    -params-file analysis.yml \
+    -c resources.config \
+    -o results -w work
+```
+
+Create `analysis.yml` with your own input filenames and enabled analyses, and `resources.config` with your resource overrides. See the [example parameter files](examples/) and [resource configuration](examples/resources.config). Add `-resume` to reuse eligible cached tasks. Use `-r` with a release tag or commit ID to select a fixed pipeline revision.
 
 ## Parameters
 
-Defaults below follow [`conf/params.config`](conf/params.config). Paths may need overriding for a different installation.
+Defaults are defined in [`conf/params.config`](conf/params.config). File and directory parameters are unset (`null`) unless provided by the user or a benchmark profile. Boolean options accept `true` and `false`.
+
+### General inputs
 
 | Parameter | Default | Description |
 | --- | --- | --- |
 | `--linear` | `true` | Select linear mode; `false` selects pangenome mode |
-| `--datadir` | `./data` | Input directory when explicit reads are not provided |
-| `--bam` | `null` | Input BAM or glob (linear) |
-| `--fastq` | `null` | Input FASTQ or glob (pangenome) |
-| `--fasta` | `./data/GRCh38.fasta` | Indexed reference FASTA |
-| `--trgt` | `true` | Enable TRGT |
-| `--dv` | `false` | Enable DeepVariant |
-| `--pbsv` | `true` | Enable PBSV |
-| `--hiphase` | `true` | Enable joint phasing of selected callers |
-| `--steller` | `true` | Enable sTELLeR after HiPhase |
-| `--paraphase` | `true` | Enable Paraphase |
-| `--bed_trgt` | `./data/repeats.bed` | Repeat catalogue |
-| `--te` | `./data/TEsequences.fasta` | Mobile-element FASTA |
-| `--vep` | `true` | Enable functional annotation in both workflows |
-| `--vep_cache` | Local path in config | Override with your local VEP cache |
-| `--clinvar` | `./data/clinvar/clinvar.vcf.gz` | Indexed GRCh38 ClinVar VCF for clinical annotation with VEP (requires the accompanying `.tbi` index) |
-| `--qc` | `true` | Enable MultiQC-based quality control |
-| `--bed_reg` | `.data/regions.bed` | Coverage BED (current default has a path typo; pass explicitly) |
-| `--ref` | `data/mhc.gbz` | GBZ graph |
-| `--pg` | `data/mhc.pg` | Packed graph |
-| `--ref_path` | `MHC-GRCh38#0#MHC` | Graph reference path |
+| `--datadir` | `null` | Directory containing input reads when explicit paths are not supplied |
+| `--bam` | `null` | HiFi uBAM or glob (linear) |
+| `--fastq` | `null` | HiFi FASTQ or glob (pangenome) |
+| `--fasta` | `null` | Reference FASTA with an adjacent `.fai` index (both modes) |
+
+### Linear analyses
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `--pbsv` | `true` | Enable structural variant calling |
+| `--trgt` | `false` | Enable tandem repeat calling |
+| `--dv` | `false` | Enable small variant calling with DeepVariant |
+| `--hiphase` | `false` | Enable joint phasing of selected variant callers |
+| `--steller` | `false` | Enable mobile-element insertion calling after HiPhase |
+| `--paraphase` | `false` | Enable highly homologous locus analysis |
+| `--bed_trgt` | `null` | TRGT repeat catalogue BED |
+| `--te` | `null` | Transposable-element sequence FASTA |
+| `--trannotate` | `false` | Annotate TRGT loci using STRchive |
+| `--strchive` | `null` | STRchive disease-associated repeat catalogue BED |
+| `--qc` | `false` | Enable quality control and MultiQC |
+| `--bed_reg` | `null` | Coverage region BED |
+
+### Pangenome inputs
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `--ref` | `null` | GBZ graph |
+| `--pg` | `null` | Compatible PackedGraph |
+| `--ref_path` | `null` | Reference path or reference sample name |
+| `--dist` | `null` (inferred) | Distance index |
+| `--min` | `null` (inferred) | Long-read minimizer index |
+| `--zipcodes` | `null` (inferred) | Long-read zipcodes index |
+
+### Variant annotation
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `--vep` | `false` | Enable functional and clinical variant annotation in either workflow |
+| `--vep_cache` | `null` | Local Ensembl VEP cache directory |
+| `--clinvar` | `null` | ClinVar VCF (`.vcf.gz`) with an adjacent `.tbi` index |
+
+VEP runs offline with human GRCh38 settings by default. Supply an assembly-compatible cache matching the installed VEP release and a ClinVar VCF on the same assembly. The benchmark download script does not prepare these resources or STRchive. TRANNOTATE reports overlapping disease-associated repeat loci, not allele-level pathogenicity. VEP consequences and ClinVar records provide evidence for interpretation, not a clinical diagnosis.
+
+### Conditional requirements
+
+| Analysis | Additional requirements |
+| --- | --- |
+| TRGT | `--bed_trgt` |
+| DeepVariant | Enabled container engine |
+| HiPhase | At least one of TRGT, DeepVariant or PBSV |
+| sTELLeR | HiPhase, `--te` and the sTELLeR submodule |
+| Paraphase | A compatible human reference and supported loci |
+| TRANNOTATE | TRGT and `--strchive` |
+| QC | `--bed_reg` |
+| VEP | Variant calls, `--vep_cache`, `--clinvar` and the corresponding index |
+
+Required files and module dependencies are checked before execution where possible. File existence checks cannot guarantee assembly, graph or biological compatibility.
 
 ## Configuration
 
 | File | Purpose |
 | --- | --- |
-| [`nextflow.config`](nextflow.config) | Global settings, environment activation and profile declarations |
-| [`conf/params.config`](conf/params.config) | Default pipeline parameters |
-| [`conf/modules.config`](conf/modules.config) | Tool-specific command-line options (`task.ext.args`) |
-| [`conf/profiles/standard.config`](conf/profiles/standard.config) | CPU, memory and concurrency settings, with local resource budget of 3 CPUs and 9 GB RAM  |
-| [`conf/profiles/benchmark_linear.config`](conf/profiles/benchmark_linear.config) | For evaluation of PBMM2, TRGT, DeepVariant, PBSV and HiPhase |
-| [`conf/profiles/benchmark_pangenome.config`](conf/profiles/benchmark_pangenome.config) | For evaluation of the whole pangenome workflow |
-| [`conf/multiqc_config.yml`](conf/multiqc_config.yml) | MultiQC report organization and sample-name rules |
+| [`nextflow.config`](nextflow.config) | Global settings, version requirement and profile registration |
+| [`conf/params.config`](conf/params.config) | Default analysis parameters |
+| [`conf/base.config`](conf/base.config) | Default per-task CPU and RAM requests |
+| [`conf/modules.config`](conf/modules.config) | Tool-specific options (`task.ext.args`) |
+| [`conf/profiles/benchmark_linear.config`](conf/profiles/benchmark_linear.config) | Linear WGS benchmark settings |
+| [`conf/profiles/benchmark_pangenome.config`](conf/profiles/benchmark_pangenome.config) | Pangenome WGS benchmark settings |
+| [`conf/multiqc_config.yml`](conf/multiqc_config.yml) | MultiQC report organisation |
+| `modules/*/environment.yml` | Software dependencies for individual modules |
+| `modules/*/meta.yml` | Module input and output documentation |
+
+The default executor is local. Base resource requests are intended for small datasets and should be adapted to larger analyses. Use `-c resources.config` to override per-process resources, local concurrency or the executor for a cluster. The only built-in profiles are the two benchmarks.
+
+For a local checkout, check the scripts and resolved configuration before running:
+
+```bash
+nextflow lint .
+nextflow config . -flat
+nextflow config . -profile benchmark_linear -flat
+nextflow config . -profile benchmark_pangenome -flat
+```
 
 ## Output structure
 
-Results are copied into `results/` by default. Directories are created according to the analyses performed.
+Results are copied into `results/` and intermediate files are retained in `work/` by default. Only directories corresponding to produced results are created.
 
 ```text
 results/
 ├── <sample>/
-│   ├── alignment/          # Aligned and haplotagged BAMs, or GAM alignments
-│   ├── vcfs/               # Tool-specific compressed VCFs and indexes
-│   │   └── annotated/      # VEP output, if enabled
-│   ├── trgt/               # TRGT spanning-read BAM output
-│   ├── paraphase/          # Paraphase alignments and JSON results
+│   ├── alignment/          # Aligned and haplotagged BAMs or GAM alignments
+│   ├── vcfs/               # Caller-specific VCFs and indexes
+│   │   └── annotated/
+│   │       ├── trannotate/  # STRchive locus annotations
+│   │       └── vep/         # VEP-annotated VCFs
+│   ├── trgt/               # Spanning-read BAMs
+│   ├── paraphase/          # Alignments and JSON results
 │   └── graph/              # Augmented graph in GFA format
-└── qc/                    # Run-level MultiQC HTML report and data directory
+└── qc/                    # MultiQC HTML report and data directory
 ```
+
+Benchmark profiles use `results/linear/` or `results/pangenome/` and corresponding work subdirectories. Their Nextflow execution reports and trace files are written in the launch directory. Override the output and work locations with `-o` and `-w`.
+
+Keep the work directory and `.nextflow` cache in the launch directory for resumable execution. For reproducible analyses, record the pipeline revision, software versions, parameter file and reference/database releases.
+
+## Status
+
+The pipeline is under development. Small synthetic datasets are useful for testing technical execution and expected variant recovery, but they do not establish whole-genome accuracy or clinical validity.

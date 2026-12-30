@@ -4,44 +4,27 @@ include { VCF_QC   } from '../modules/vcf_qc/main.nf'
 include { MULTIQC  } from '../modules/multiqc/main.nf'
 
 workflow QC {
-
     take:
-
     ubam
     align
     vcfs
 
     main:
-
-    // Samtools stats on ubams
     UBAM_QC(ubam)
-
-    // Alignment analysis with Samtools and Mosdepth
-    ch_bed = channel.value(file(params.bed_reg))
-
+    ch_bed = channel.value(file(params.bed_reg, checkIfExists: true))
     ALIGN_QC(align, ch_bed)
-
-    // Test with bcftools of all vcfs
     VCF_QC(vcfs)
 
-    // Generate a tuple with all txt without meta.
     ch_multiqc = UBAM_QC.out.txt
-        .mix(
-            ALIGN_QC.out.samtools,
-            ALIGN_QC.out.mosdepth,
-            VCF_QC.out.txt
-        )
+        .mix(ALIGN_QC.out.samtools, ALIGN_QC.out.mosdepth, VCF_QC.out.txt)
         .map { _meta, files -> files }
         .flatten()
         .collect()
-
     MULTIQC(ch_multiqc)
 
     emit:
-
     multiqcReport = MULTIQC.out.report
     multiqcData = MULTIQC.out.data
-
     ubam = UBAM_QC.out.txt
     align = ALIGN_QC.out.samtools.mix(ALIGN_QC.out.mosdepth)
     vcf = VCF_QC.out.txt

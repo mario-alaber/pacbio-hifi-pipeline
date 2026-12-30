@@ -5,7 +5,7 @@ process GIRAFFE {
 
     input:
     tuple val(meta), path(read)
-    path ref
+    tuple path(ref), path(dist), path(min), path(zipcodes)
 
     output:
     tuple val(meta), path("*.gam"), path("*.gam.gai")
@@ -17,12 +17,14 @@ process GIRAFFE {
     def args = task.ext.args ?: ''
     def args2 = task.ext.args2 ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-
     """
     vg giraffe \\
         ${args} \\
-        -Z ${ref} \\
-        -f ${read} \\
+        -Z '${ref}' \\
+        -d '${dist}' \\
+        -m '${min}' \\
+        -z '${zipcodes}' \\
+        -f '${read}' \\
         -t ${task.cpus} \\
         > ${prefix}.raw.gam
 

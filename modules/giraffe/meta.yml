@@ -1,41 +1,52 @@
 name: giraffe
-description: Map reads to a GBZ graph and index the sorted graph alignments.
-keywords:
-  - pangenome
-  - alignment
-  - gam
+description: Map long reads to a GBZ graph with long-read indexes and index sorted alignments.
+keywords: [pangenome, alignment, gam]
 tools:
   - vg:
-      description: Map reads, modify variation graphs and call variants from graph coverage.
+      description: Variation graph toolkit.
       homepage: https://github.com/vgteam/vg
 input:
   - - meta:
         type: map
-        description: Sample map with id, passed through unchanged.
+        description: Sample metadata.
     - read:
         type: file
-        description: Single FASTQ read file.
+        description: FASTQ reads.
         pattern: '*.{fq,fastq}{,.gz}'
         ontologies: []
-  - ref:
-      type: file
-      description: GBZ graph for Giraffe mapping.
-      pattern: '*.gbz'
-      ontologies: []
+  - - ref:
+        type: file
+        description: GBZ graph.
+        pattern: '*.gbz'
+        ontologies: []
+    - dist:
+        type: file
+        description: Distance index.
+        pattern: '*.dist'
+        ontologies: []
+    - min:
+        type: file
+        description: Long-read minimizer index.
+        pattern: '*.longread.withzip.min'
+        ontologies: []
+    - zipcodes:
+        type: file
+        description: Long-read zipcodes index.
+        pattern: '*.longread.zipcodes'
+        ontologies: []
 output:
-  align:
-    - - meta:
-          type: map
-          description: Sample map with id, passed through unchanged.
-      - '*.gam':
-          type: file
-          description: Sorted graph alignments.
-          pattern: '*.gam'
-          ontologies: []
-      - '*.gam.gai':
-          type: file
-          description: Index of the sorted GAM.
-          pattern: '*.gam.gai'
-          ontologies: []
+  - - meta:
+        type: map
+        description: Sample metadata.
+    - '*.gam':
+        type: file
+        description: Sorted graph alignments.
+        pattern: '*.gam'
+        ontologies: []
+    - '*.gam.gai':
+        type: file
+        description: GAM index.
+        pattern: '*.gam.gai'
+        ontologies: []
 authors: []
 maintainers: []

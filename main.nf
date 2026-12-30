@@ -1,37 +1,84 @@
-// MODULES: ./modules
-
+// Modules and subworkflows.
 include { VEP       } from './modules/vep/main.nf'
-
-// Linear modules
 include { PBMM2     } from './modules/pbmm2/main.nf'
 include { HIPHASE   } from './modules/hiphase/main.nf'
 include { STELLER   } from './modules/steller/main.nf'
 include { PARAPHASE } from './modules/paraphase/main.nf'
-
-// Pangenome modules
 include { GIRAFFE   } from './modules/giraffe/main.nf'
 include { AUGMENT   } from './modules/augment/main.nf'
 include { PACK      } from './modules/pack/main.nf'
 include { CALL      } from './modules/call/main.nf'
-
-// SUBWORKFLOWS: ./subworkflows
 include { LINEAR_VC } from './subworkflows/linear_vc.nf'
 include { QC        } from './subworkflows/qc.nf'
 
-workflow {
+// Validate booleans explicitly (including CLI strings such as "false").
+def booleanParam(value, name) {
+    def text = value == null ? '' : value.toString().toLowerCase()
+    if (!(text in ['true', 'false']))
+        error "--${name} must be true or false."
+    return text == 'true'
+}
 
+// Fail before launching tasks if a required resource is missing.
+def requiredFile(value, name) {
+    if (!value)
+        error "Missing required input: --${name}"
+    return file(value, checkIfExists: true)
+}
+
+workflow {
     main:
 
-    // Import reference FASTA and its associated index.
-    if (!params.fasta)
-        error "Reference FASTA must be specified with --fasta"
+    def linear     = booleanParam(params.linear, 'linear')
+    def trgt       = booleanParam(params.trgt, 'trgt')
+    def dv         = booleanParam(params.dv, 'dv')
+    def pbsv       = booleanParam(params.pbsv, 'pbsv')
+    def hiphase    = booleanParam(params.hiphase, 'hiphase')
+    def steller    = booleanParam(params.steller, 'steller')
+    def paraphase  = booleanParam(params.paraphase, 'paraphase')
+    def trannotate = booleanParam(params.trannotate, 'trannotate')
+    def qc         = booleanParam(params.qc, 'qc')
+    def vep        = booleanParam(params.vep, 'vep')
+    def callers    = trgt || dv || pbsv
 
-    def fasta = file(params.fasta, checkIfExists: true)
-    def fai = file("${fasta}.fai", checkIfExists: true)
+    // Validate the selected analysis and only its required files.
+    if (linear) {
+        if (!params.bam && !params.datadir)
+            error 'Linear mode requires --bam or --datadir.'
+        if (trannotate && !trgt)
+            error 'TRANNOTATE requires --trgt true.'
+        if (hiphase && !callers)
+            error 'HIPHASE requires at least one of TRGT, DeepVariant or PBSV.'
+        if (steller && !hiphase)
+            error 'STELLER requires --hiphase true.'
+        if (dv && !workflow.containerEngine)
+            error 'DeepVariant requires an enabled container engine (e.g. -with-docker).'
+        if (vep && !callers && !paraphase)
+            error 'VEP requires a variant caller in linear mode.'
+        if (trgt)
+            requiredFile(params.bed_trgt, 'bed_trgt')
+        if (trannotate)
+            requiredFile(params.strchive, 'strchive')
+        if (steller) {
+            requiredFile(params.te, 'te')
+            file("${projectDir}/tools/sTELLeR/steller/steller.py", checkIfExists: true)
+        }
+        if (qc)
+            requiredFile(params.bed_reg, 'bed_reg')
+    } else {
+        if (!params.fastq && !params.datadir)
+            error 'Pangenome mode requires --fastq or --datadir.'
+        if (qc || trannotate || hiphase || steller || paraphase || dv || trgt)
+            error 'QC, TRANNOTATE, HIPHASE, STELLER, PARAPHASE, DeepVariant and TRGT are only available in linear mode.'
+        if (!params.ref_path)
+            error 'Pangenome mode requires --ref_path.'
+    }
 
-    ch_fasta = channel.value(tuple(fasta, fai))
+    def fasta = requiredFile(params.fasta, 'fasta')
+    def fai   = file("${fasta}.fai", checkIfExists: true)
+    ch_fasta  = channel.value(tuple(fasta, fai))
 
-    // Publication channels (unused channels remain empty).
+    // Unused publication channels remain empty.
     ch_align      = channel.empty()
     ch_hbam       = channel.empty()
     ch_all_vcfs   = channel.empty()
@@ -42,68 +89,52 @@ workflow {
     ch_qc         = channel.empty()
     ch_graph      = channel.empty()
 
-    // LINEAR PIPELINE
-    if (params.linear) {
+    def vep_cache = vep ? requiredFile(params.vep_cache, 'vep_cache') : null
+    def clinvar = vep ? requiredFile(params.clinvar, 'clinvar') : null
+    def clinvar_tbi = vep ? file("${clinvar}.tbi", checkIfExists: true) : null
 
-        // Import unaligned HiFi reads in BAM format.
+    // LINEAR WORKFLOW
+    if (linear) {
         ch_read = channel.fromPath(params.bam ?: "${params.datadir}/*.bam", checkIfExists: true)
             .map { bam ->
                 def meta = [
-                    // The id will be the name of the sample ignoring the '.targeted'.
                     id: bam.baseName.replaceFirst(/\.targeted$/, ''),
-                    // '.targeted' -> PureTarget (true); '' -> WGS (false)
                     targeted: bam.baseName.endsWith('.targeted')
                 ]
                 tuple(meta, bam)
             }
-            .view()
 
         PBMM2(ch_read, ch_fasta)
         ch_align = PBMM2.out
 
-        // VC with TRGT, DeepVariant and PBSV.
         LINEAR_VC(ch_align, ch_fasta)
         ch_raw_vcfs = LINEAR_VC.out.vcfs
         ch_trgtspan = LINEAR_VC.out.span
         ch_trannotate = LINEAR_VC.out.trannotate
 
-        // HiPhase requires at least one active variant caller.
-        if (params.hiphase && (params.trgt || params.dv || params.pbsv)) {
-
-            ch_hiphase = ch_align.join(ch_raw_vcfs)
-
+        // Group the VCFs only when joint phasing requires it.
+        if (hiphase) {
+            ch_hiphase = ch_align.join(ch_raw_vcfs.groupTuple())
             HIPHASE(ch_hiphase, ch_fasta)
-
             ch_hbam = HIPHASE.out.align
 
-            // Emit one (meta, vcf, tbi) tuple per variant file.
             ch_all_vcfs = HIPHASE.out.vari.flatMap { meta, vcfs, tbis ->
                 vcfs.collect { vcf ->
                     tuple(meta, vcf, tbis.find { tbi -> tbi.name == "${vcf.name}.tbi" })
                 }
             }
 
-            // sTELLeR requires haplotagged reads.
-            if (params.steller) {
-
+            if (steller) {
                 ch_te = channel.value(file(params.te, checkIfExists: true))
-
                 STELLER(ch_hbam, ch_fasta, ch_te)
                 ch_all_vcfs = ch_all_vcfs.mix(STELLER.out.vari)
             }
-
         } else {
-
-            // Keep the original calls if phasing is disabled.
             ch_all_vcfs = ch_raw_vcfs
         }
 
-        // Paraphase uses the original alignments.
-        if (params.paraphase) {
-
+        if (paraphase) {
             PARAPHASE(ch_align, ch_fasta)
-
-            // Emit one (meta, vcf, tbi) tuple per variant file.
             ch_all_vcfs = ch_all_vcfs.mix(
                 PARAPHASE.out.vari.flatMap { meta, vcfs, tbis ->
                     vcfs.collect { vcf ->
@@ -111,73 +142,48 @@ workflow {
                     }
                 }
             )
-
             ch_paraphase = PARAPHASE.out.align.mix(PARAPHASE.out.json)
         }
 
-        ch_all_vcfs.view()
-
-        if (params.qc) {
-            
+        if (qc) {
             ch_vcfs_qc = ch_all_vcfs.map { meta, vcf, _tbi -> tuple(meta, vcf) }
-
             QC(ch_read, ch_align, ch_vcfs_qc)
-
             ch_qc = QC.out.multiqcReport.mix(QC.out.multiqcData)
         }
 
-    // PANGENOME PIPELINE
+    // PANGENOME WORKFLOW
     } else {
+        // Stage graph indexes as inputs instead of passing host paths via ext.args.
+        def gbz = requiredFile(params.ref, 'ref')
+        def prefix = gbz.toString().replaceFirst(/\.gbz$/, '')
+        def dist = file(params.dist ?: "${prefix}.dist", checkIfExists: true)
+        def min = file(params.min ?: "${prefix}.longread.withzip.min", checkIfExists: true)
+        def zipcodes = file(params.zipcodes ?: "${prefix}.longread.zipcodes", checkIfExists: true)
+        ch_gbz = channel.value(tuple(gbz, dist, min, zipcodes))
+        ch_pg = channel.value(requiredFile(params.pg, 'pg'))
 
-        // Import unaligned FASTQ reads.
-        ch_read = channel.fromPath(params.fastq ?: "${params.datadir}/*.fastq", checkIfExists: true)
-            .map { fastq -> tuple([id: fastq.baseName], fastq) }
-            .view()
-
-        // GBZ for mapping and a compatible packed graph for augmentation.
-        ch_gbz = channel.value(file(params.ref, checkIfExists: true))
-        ch_pg  = channel.value(file(params.pg, checkIfExists: true))
+        ch_read = channel.fromPath(params.fastq ?: "${params.datadir}/*.{fastq,fq,fastq.gz,fq.gz}", checkIfExists: true)
+            .map { fastq -> tuple([id: fastq.name.replaceFirst(/\.(fastq|fq)(\.gz)?$/, '')], fastq) }
 
         GIRAFFE(ch_read, ch_gbz)
         ch_align = GIRAFFE.out
-
-        // Keep the original GAM index for publication.
-        AUGMENT(
-            ch_align.map { meta, gam, gai -> tuple(meta, gam) },
-            ch_pg
-        )
+        AUGMENT(ch_align.map { meta, gam, _gai -> tuple(meta, gam) }, ch_pg)
         ch_graph = AUGMENT.out.gfa
-
         PACK(AUGMENT.out.aug)
-
         CALL(PACK.out, params.ref_path, ch_fasta)
         ch_all_vcfs = CALL.out
     }
 
-    if (params.vep) {
-
-        ch_vep_cache = channel.value(
-            file(params.vep_cache, checkIfExists: true)
-        )
-
-        ch_clinvar = channel.value(
-            tuple(
-                file(params.clinvar, checkIfExists: true),
-                file("${params.clinvar}.tbi", checkIfExists: true)
-            )
-        )
-
+    if (vep) {
         VEP(
             ch_all_vcfs.map { meta, vcf, _tbi -> tuple(meta, vcf) },
-            ch_vep_cache,
-            ch_clinvar
+            channel.value(vep_cache),
+            channel.value(tuple(clinvar, clinvar_tbi))
         )
-
         ch_vep = VEP.out
     }
 
     publish:
-
     alignment   = ch_align
     haplotagged = ch_hbam
     vcfs        = ch_all_vcfs
@@ -190,7 +196,6 @@ workflow {
 }
 
 output {
-
     alignment   { path { item -> "${item[0].id}/alignment/" } }
     haplotagged { path { item -> "${item[0].id}/alignment/" } }
     vcfs        { path { item -> "${item[0].id}/vcfs/" } }
@@ -198,6 +203,6 @@ output {
     trannotate  { path { item -> "${item[0].id}/vcfs/annotated/trannotate/" } }
     paraphase   { path { item -> "${item[0].id}/paraphase/" } }
     vep         { path { item -> "${item[0].id}/vcfs/annotated/vep/" } }
-    qc          { path { item -> "qc/" } }
+    qc          { path { _item -> "qc/" } }
     graph       { path { item -> "${item[0].id}/graph/" } }
 }

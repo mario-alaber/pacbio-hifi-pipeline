@@ -4,49 +4,40 @@ include { DEEPVARIANT } from '../modules/deepvariant/main.nf'
 include { PBSV        } from '../modules/pbsv/main.nf'
 
 workflow LINEAR_VC {
-
     take:
-
     align
     fasta
 
     main:
-
-    ch_vcfs = channel.empty()
+    ch_vcfs       = channel.empty()
+    ch_span       = channel.empty()
     ch_trannotate = channel.empty()
 
-    // Variant calling for tandem repeats.
-    if (params.trgt) {
-
-        ch_bed_trgt = channel.value(file(params.bed_trgt))
+    if (params.trgt.toString().toLowerCase() == 'true') {
+        ch_bed_trgt = channel.value(file(params.bed_trgt, checkIfExists: true))
         TRGT(align, fasta, ch_bed_trgt)
         ch_vcfs = ch_vcfs.mix(TRGT.out.vari)
+        ch_span = TRGT.out.span
 
-        // Clinical annotation of tandem repeats.
-        if (params.trannotate) {
-
-            ch_strchive = channel.value(file(params.strchive))
+        if (params.trannotate.toString().toLowerCase() == 'true') {
+            ch_strchive = channel.value(file(params.strchive, checkIfExists: true))
             TRANNOTATE(TRGT.out.vari, ch_strchive)
-            ch_trannotate = TRANNOTATE.out
+            ch_trannotate = TRANNOTATE.out.annotated
         }
     }
-    // Variant calling SNVs and indels.
-    if (params.dv) {
 
+    if (params.dv.toString().toLowerCase() == 'true') {
         DEEPVARIANT(align, fasta)
         ch_vcfs = ch_vcfs.mix(DEEPVARIANT.out.vari)
     }
 
-    // Variant calling SVs.
-    if (params.pbsv) {
-
+    if (params.pbsv.toString().toLowerCase() == 'true') {
         PBSV(align, fasta)
         ch_vcfs = ch_vcfs.mix(PBSV.out.vari)
     }
 
     emit:
-
-    vcfs       = ch_vcfs.groupTuple()
-    span       = TRGT.out.span
+    vcfs       = ch_vcfs
+    span       = ch_span
     trannotate = ch_trannotate
 }
